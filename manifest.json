@@ -1,0 +1,376 @@
+{
+ "format_version": 2,
+ "scenario_count": 4,
+ "files": [
+  {
+   "path": ".gitignore",
+   "bytes": 57,
+   "sha256": "aab6e5050004a9c518af5bcd06e953f282e1bfac244aa40d73351c1436224afc"
+  },
+  {
+   "path": "COMP565_PRSAgents_project_description.docx",
+   "bytes": 23362,
+   "sha256": "2e77d702def883abd5357220cef63c7c4c9c9461bc53f14e4595131db6c8b3d7"
+  },
+  {
+   "path": "COMP565_PRSAgents_project_description.pdf",
+   "bytes": 143272,
+   "sha256": "1c22a61c076235a5c8eb21ac27df3f53bae81d2f7f15c55ebc0b1b03b6a65506"
+  },
+  {
+   "path": "README.md",
+   "bytes": 11331,
+   "sha256": "85487e96e7f875ca63ec5bc016e61f0b8e462a4a9415255a5de2f20f78d9ebe5"
+  },
+  {
+   "path": "STAGE2_GUIDE.md",
+   "bytes": 4765,
+   "sha256": "281d5a492ece0e8aa48df225268b28d5f99578e048304bea008eb3ff4a388e89"
+  },
+  {
+   "path": "baselines.py",
+   "bytes": 162,
+   "sha256": "0a51fa7c3523146326ad5382772fe49f14fe0e39058236a04f90fa67b6ec13dd"
+  },
+  {
+   "path": "check_package.py",
+   "bytes": 3926,
+   "sha256": "d2492f5ca8bb5bac039600bb6644a0150e0ca032c28da3f030fd3735ae4b486c"
+  },
+  {
+   "path": "cv_tools.py",
+   "bytes": 5845,
+   "sha256": "027087a789d95f7370edec9e2a7655b453f0865d87bad8a3b491fb3185b20a6f"
+  },
+  {
+   "path": "data/README.md",
+   "bytes": 17055,
+   "sha256": "13b4ab4d6f77f3ed79c73d24b4e8caba166b3903b070ec1aedc37fcdda289413"
+  },
+  {
+   "path": "data/ancestry_dependent/covariates.npz",
+   "bytes": 1702534,
+   "sha256": "7be2762ebd460b69aeb93405006360de6215c1bf55bb822ca8184b56f80f6a73"
+  },
+  {
+   "path": "data/ancestry_dependent/eval_phenotypes.npz",
+   "bytes": 334320,
+   "sha256": "ab3d3396fd36ea4203022262971b41df08da703a3527439c3bf24db1c5c4d3da"
+  },
+  {
+   "path": "data/ancestry_dependent/genotypes.npz",
+   "bytes": 9381664,
+   "sha256": "22f244af7e73442b49faa069b9af9135e0380cc668581433f36fdaf26b625dd5"
+  },
+  {
+   "path": "data/ancestry_dependent/labels.npz",
+   "bytes": 125728,
+   "sha256": "7101394580f0697f7a513d0b0be68f2641842be89748eab0e111c177c651c0a2"
+  },
+  {
+   "path": "data/ancestry_dependent/scenario.json",
+   "bytes": 584,
+   "sha256": "8000383e5d0d439d205ecd557e77acfb510cd93b0dc1b15984879a0581d431f5"
+  },
+  {
+   "path": "data/ancestry_dependent/scores.npz",
+   "bytes": 1479719,
+   "sha256": "3999c6797857e890bb0a57061d274b1bda70ff0b13b73f1ffa745f9632eb6252"
+  },
+  {
+   "path": "data/ancestry_dependent/source_weights.npz",
+   "bytes": 281280,
+   "sha256": "cb110ab65695291ef48ebc29105ec20e62b7cf8d57b5e839f3bb88f64fb876ca"
+  },
+  {
+   "path": "data/ancestry_dependent/sumstats.npz",
+   "bytes": 622974,
+   "sha256": "5d70308256cb013f79f5bf68a808323c2022eb152b11583f0aca374adf87da39"
+  },
+  {
+   "path": "data/ancestry_dependent/window_scores.npz",
+   "bytes": 14790848,
+   "sha256": "170b4ac3a235cdc363174d5198945b3969145a3cc01c5b471bda6695360f2d75"
+  },
+  {
+   "path": "data/ancestry_dependent/windows.json",
+   "bytes": 14641,
+   "sha256": "6a877fd8e6016f1939e5f85fb7d5462f42c613e115352fd1fe41e0fdb92b6392"
+  },
+  {
+   "path": "data/common/eval_genotypes.npz",
+   "bytes": 2175287,
+   "sha256": "86e45c4ab64a672b5f64066f18059269b7713d6080bb97b1c8da019dd40ec6ee"
+  },
+  {
+   "path": "data/common/ld_AFR.npz",
+   "bytes": 3713895,
+   "sha256": "82704afedb77753ddae3e634d5a1df3f9f07e2fe87f03acf10db90d653ac8875"
+  },
+  {
+   "path": "data/common/ld_AMR.npz",
+   "bytes": 3716079,
+   "sha256": "e104162db1a40715640013d5937d8f1821429787332ef50bfe6609bab8ca5fc1"
+  },
+  {
+   "path": "data/common/ld_EAS.npz",
+   "bytes": 3710277,
+   "sha256": "80b143587176845861b77629bbe3d3f121aba580f4198d1dd7ffe8c1c14d90e9"
+  },
+  {
+   "path": "data/common/ld_EUR.npz",
+   "bytes": 3732591,
+   "sha256": "43fab4ba5ddf0c1aff7bf321d67d41bb8fdd212a181232bb27b2c70286e86507"
+  },
+  {
+   "path": "data/common/ld_SAS.npz",
+   "bytes": 3713785,
+   "sha256": "aca7e7d44bd0230df55e4a41bc19c9419e234e3265b48f757bd5b70ba9b2c5f7"
+  },
+  {
+   "path": "data/locus_varying/covariates.npz",
+   "bytes": 1702331,
+   "sha256": "6333f45c1811376230ec3373462346d516cb964273e49b0058f2332c587ae878"
+  },
+  {
+   "path": "data/locus_varying/eval_phenotypes.npz",
+   "bytes": 332019,
+   "sha256": "e827420d0b256f52839483504353470ea43c0e4972825adb70696c411480ea0e"
+  },
+  {
+   "path": "data/locus_varying/genotypes.npz",
+   "bytes": 9380062,
+   "sha256": "921c85424c75996d56f2797aa7be569c1ac520ac2aa6e11943350d11204c621f"
+  },
+  {
+   "path": "data/locus_varying/labels.npz",
+   "bytes": 125195,
+   "sha256": "e41040e4bc416c25041ebb718924f067de1cef7b6e7879a3e8f14bc23d6ee312"
+  },
+  {
+   "path": "data/locus_varying/scenario.json",
+   "bytes": 590,
+   "sha256": "a19c35839acc0a6c2c556dde4d901182c56f4be9fc2583172b561b4656f28e73"
+  },
+  {
+   "path": "data/locus_varying/scores.npz",
+   "bytes": 1480903,
+   "sha256": "52810a72db4cea6c3d49263796d8e7b6b2a9c850122fcc5b722ca3988722b9f4"
+  },
+  {
+   "path": "data/locus_varying/source_weights.npz",
+   "bytes": 282608,
+   "sha256": "391b3df31e24c3de3416bc5f4d3cfaa3a8e21cfb285dea945ef7edd388916f2f"
+  },
+  {
+   "path": "data/locus_varying/sumstats.npz",
+   "bytes": 622982,
+   "sha256": "ab7748ee346ad1449173fb7e9a3b2320a952e841ecabb9711f21bce10d604471"
+  },
+  {
+   "path": "data/locus_varying/window_scores.npz",
+   "bytes": 14813965,
+   "sha256": "920aad564b58357d89c7b00200b4b4be36baddb2c1caba45ac5a17bcb2c46593"
+  },
+  {
+   "path": "data/locus_varying/windows.json",
+   "bytes": 14641,
+   "sha256": "6a877fd8e6016f1939e5f85fb7d5462f42c613e115352fd1fe41e0fdb92b6392"
+  },
+  {
+   "path": "data/nonlinear_link/covariates.npz",
+   "bytes": 1702291,
+   "sha256": "c64e4d60e39d0232f7e0089c5903c8b0674bb9efe3aba0d6f9a5e24f356038be"
+  },
+  {
+   "path": "data/nonlinear_link/eval_phenotypes.npz",
+   "bytes": 336398,
+   "sha256": "08e99add31195521489f32a3a46989a04825581b24faeb3795f86c6f4b0e9a04"
+  },
+  {
+   "path": "data/nonlinear_link/genotypes.npz",
+   "bytes": 9380848,
+   "sha256": "c4a286b707af57d8c3e4bc78a25e9a5b439c49eca23fbe4d729f78430112e363"
+  },
+  {
+   "path": "data/nonlinear_link/labels.npz",
+   "bytes": 126434,
+   "sha256": "237382be2af7f10b7aedb6782f83179b2caaaf4153e48a2d1c1033ad7146fa0f"
+  },
+  {
+   "path": "data/nonlinear_link/scenario.json",
+   "bytes": 635,
+   "sha256": "0c8b27b9234586d60eef160e4e94499c10923f5737a68ac6ca5b25caa0079a70"
+  },
+  {
+   "path": "data/nonlinear_link/scores.npz",
+   "bytes": 1481361,
+   "sha256": "72902d7a5c86b491a727ab570aa0681500b1191e2eb76948bcdae1606684ca52"
+  },
+  {
+   "path": "data/nonlinear_link/source_weights.npz",
+   "bytes": 282784,
+   "sha256": "0ffa22e2955f196bfd5e24000be57967803528096bea337c93773ab6d43e74cd"
+  },
+  {
+   "path": "data/nonlinear_link/sumstats.npz",
+   "bytes": 620903,
+   "sha256": "ec4bc9b3c3e0c00597786ba3f44b3714537147e83c97be7e99261460b3ca17fa"
+  },
+  {
+   "path": "data/nonlinear_link/window_scores.npz",
+   "bytes": 14786571,
+   "sha256": "be31079410f372eb6ce435242df0cfdc02b20129d4ab36d80af86538a3717d17"
+  },
+  {
+   "path": "data/nonlinear_link/windows.json",
+   "bytes": 14641,
+   "sha256": "6a877fd8e6016f1939e5f85fb7d5462f42c613e115352fd1fe41e0fdb92b6392"
+  },
+  {
+   "path": "data/shared_effects/covariates.npz",
+   "bytes": 1702519,
+   "sha256": "565601b85e680b5ebdca124cac0374f993ff4514fcd7296de121c9d9c41d5998"
+  },
+  {
+   "path": "data/shared_effects/eval_phenotypes.npz",
+   "bytes": 330295,
+   "sha256": "874d9206a5196aceabb2918d5c137c4c7ae66a6d4d13013c754396a9dfae4e1c"
+  },
+  {
+   "path": "data/shared_effects/genotypes.npz",
+   "bytes": 9380759,
+   "sha256": "fda1ce8c3f670912fa1366d7867f162039b2b10197f582374e52da8c40f4bb75"
+  },
+  {
+   "path": "data/shared_effects/labels.npz",
+   "bytes": 124257,
+   "sha256": "100a662fcf48e0b0b1108be805b7d09c29f9e474ae5afe0261c052b7bc307d87"
+  },
+  {
+   "path": "data/shared_effects/scenario.json",
+   "bytes": 616,
+   "sha256": "e6f9a7277c8b80f3c6070cf7ad3e176362cb3b16f3fc3addc74d3129e6cd08a7"
+  },
+  {
+   "path": "data/shared_effects/scores.npz",
+   "bytes": 1480440,
+   "sha256": "e4b29eedd3907a203e0e44fda5f8db17d1646a1b2b1877031d177a6e69562981"
+  },
+  {
+   "path": "data/shared_effects/source_weights.npz",
+   "bytes": 291858,
+   "sha256": "44ad66de120fc19211db94e108357e62108200b758a9a51f6efcdf1234d3ac11"
+  },
+  {
+   "path": "data/shared_effects/sumstats.npz",
+   "bytes": 623186,
+   "sha256": "5666178b19a050b6cdfdfa73ae654a141559dfe115b2ecd51ef35c3bfe50d37a"
+  },
+  {
+   "path": "data/shared_effects/window_scores.npz",
+   "bytes": 14801643,
+   "sha256": "b6845009c2b089e9a44c635aa79660705bdad7b90128a129fe7927ceb7244575"
+  },
+  {
+   "path": "data/shared_effects/windows.json",
+   "bytes": 14641,
+   "sha256": "6a877fd8e6016f1939e5f85fb7d5462f42c613e115352fd1fe41e0fdb92b6392"
+  },
+  {
+   "path": "dataset_catalog.csv",
+   "bytes": 2193,
+   "sha256": "a014891e82d1a766b4e33c97f1a25d43fc7848278a5bd070db60cad4be880413"
+  },
+  {
+   "path": "fit_stage1.py",
+   "bytes": 2038,
+   "sha256": "83a369cef157d703adee852269c952518f8f4891643c73fc9773636990956470"
+  },
+  {
+   "path": "fixed_search.py",
+   "bytes": 1269,
+   "sha256": "571961ed9f7d27a271d3029240bd8c52fc42665dc11d5dd1e6ad02c2852402cb"
+  },
+  {
+   "path": "harness.py",
+   "bytes": 6237,
+   "sha256": "3d6448bb5bbf4d06969ba4039303a562d10f4d82652b20c4a9786bced431c5dc"
+  },
+  {
+   "path": "models.py",
+   "bytes": 4233,
+   "sha256": "355ddd9f1dbc3fce2dd4179351291c6cc2f6cf255a6bb6d1308e38130e574a60"
+  },
+  {
+   "path": "moeprs.py",
+   "bytes": 5095,
+   "sha256": "635dda953072b9a346c3e1aee1f498899f751e5f330f62bb32772410dfc5daee"
+  },
+  {
+   "path": "paired_contrasts.py",
+   "bytes": 2555,
+   "sha256": "a43bbe10e7cc2b20552db59ece375963469d63fda87ded271593db678c1299de"
+  },
+  {
+   "path": "prsdata.py",
+   "bytes": 5010,
+   "sha256": "23dab7bc423e157fc101a36b2ef01754abbc5381cff4d9bfdccefe85f3e9a391"
+  },
+  {
+   "path": "qwen_prs_agent.py",
+   "bytes": 7259,
+   "sha256": "166223585d5285debfacceb95552f4f23def79e083c850b96f83ccd4024b9f7b"
+  },
+  {
+   "path": "requirement.txt",
+   "bytes": 481,
+   "sha256": "f191ab8018d19764467548fda3318509764ce24140ee648c9e45e370a3613cb0"
+  },
+  {
+   "path": "requirements.txt",
+   "bytes": 481,
+   "sha256": "f191ab8018d19764467548fda3318509764ce24140ee648c9e45e370a3613cb0"
+  },
+  {
+   "path": "simulate/__init__.py",
+   "bytes": 67,
+   "sha256": "39eb533805884e83f5058e7ae9ccb143903aa300734391c89b3baa356a0769bd"
+  },
+  {
+   "path": "simulate/prs.py",
+   "bytes": 3368,
+   "sha256": "8f549aad3e46ce230032ffd654b49344cfc7296dc2930e2149c369a8039d5935"
+  },
+  {
+   "path": "stage2_baselines.py",
+   "bytes": 5167,
+   "sha256": "219878b16798d0016f34119d762972bad98dc5dec6e5e17b5c2606aa2fea1b8a"
+  },
+  {
+   "path": "stage2_demo.py",
+   "bytes": 1359,
+   "sha256": "8317c21095034be1518afbbb13adb82fbaaaaffcfaa554baefddef6dff6f385b"
+  },
+  {
+   "path": "stages/STAGE3_OLLAMA.md",
+   "bytes": 11862,
+   "sha256": "5d138a09fe6a7c2af81ae96b5a3f69a09f5bf14b59927776b5afc88c04760e9e"
+  },
+  {
+   "path": "stages/__init__.py",
+   "bytes": 53,
+   "sha256": "a74d819839125d8de9cc1f5418f602a7171ff8d530eeb261124211824f2be36e"
+  },
+  {
+   "path": "stages/stage1_fit.py",
+   "bytes": 2366,
+   "sha256": "86c03978531d47ff82fbc19ce2201ce96f9f1d94c71c014b61ecc340e7912297"
+  },
+  {
+   "path": "stages/stage1_moeprs.py",
+   "bytes": 3615,
+   "sha256": "a7fc14b5fc581a631874854dc9e36f9ce3c74e079a5547a6b4ba37561a4a6d0a"
+  }
+ ]
+}
