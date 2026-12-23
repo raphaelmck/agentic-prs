@@ -7,4 +7,5 @@ outputs/stage1_demo/
 outputs/stage2_dev/
 outputs/stage3_dev/*
 !outputs/stage3_dev/frozen_v3_*/
+!outputs/stage3_dev/qwen_demo/
 .DS_Store

@@ -2,7 +2,58 @@
 
 Read [the project description](COMP565_PRSAgents_project_description.pdf) first. All three stages are required. The editable Word version is also in this repository.
 
-## Download and arrange the project
+## Reproducing Our Results
+
+Our completed three-stage pipeline lives under `src/`, with technical notes in `docs/stage1.md`, `docs/stage2.md`, and `docs/stage3.md`, final report in `report/report.pdf`, and all required deliverables tracked under `outputs/`.
+
+### 1. Environment & Data Setup
+1. Place the extracted `data/` folder from `PRSAgents_Data.zip` at the repository root (beside `harness.py` and `README.md`).
+2. Create the Python environment, install pinned dependencies, verify the data manifest, and pull the local Ollama model (`qwen3:8b`, tested with Ollama `0.31.2`, digest `500a1f067a9f`):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python check_package.py --full
+ollama pull qwen3:8b
+```
+
+### 2. Full Pipeline Run Order
+Run all commands from the repository root with Ollama running locally (`ollama serve` if not already open):
+
+```bash
+# Stage 1: Fit 5 block-LD VIPRS scores per replicate, export target scores & transfer matrices
+python src/stage1/run_stage1.py --out outputs/stage1
+python src/stage1/plot_stage1.py --stage1-root outputs/stage1 --out outputs/stage1/figures
+# Optional verification checks (LD provenance, naive vs incremental, full vs block LD, EB bounds)
+python src/stage1/verify_viprs.py
+
+# Stage 2: Fit frozen MoEPRS(n_pc=10, l2_gate=0.01), baselines, and nested 250->2000 sweep
+python src/stage2/run_stage2.py --out outputs/stage2
+python src/stage2/plot_stage2.py --stage2-root outputs/stage2 --out outputs/stage2/figures
+
+# Stage 3 (starter setup-trace milestone): single validation split demo on shared_effects rep 0
+python qwen_prs_agent.py --project . --data data/shared_effects --replicate 0 --model qwen3:8b --budget 6 --out outputs/stage3_dev/qwen_demo
+
+# Stage 3 (full 40-dataset batch): local Qwen agent vs matched seeded random search vs Stage 2
+python src/stage3/run_stage3.py --out outputs/stage3
+python src/stage3/plot_stage3.py --stage3-root outputs/stage3 --out outputs/stage3/figures
+
+# Empirical scenario diagnostics (EUR-distance terciles, window comparator, residual tests, unpenalized-covariate ridge)
+python src/analysis/scenario_diagnostics.py
+```
+
+### 3. Where Outputs Land
+- `outputs/stage1/<scenario>/rep_<r>/` — fitted `source_weights.npz`, training-standardized `target_scores.csv`, `transfer_matrix.csv`, `fit_diagnostics.json`; aggregated tables in `outputs/stage1/summary/` and plots in `outputs/stage1/figures/`.
+- `outputs/stage2/<scenario>/rep_<r>/` — frozen validation and 1,200-row test predictions (`*_predictions.csv`), `stage2_config.json`, `moe_training_loglik.csv`, `validation_gate_weights.csv`; aggregated tables in `outputs/stage2/summary/` and plots in `outputs/stage2/figures/`.
+- `outputs/stage3/<scenario>/rep_<r>/` — full Ollama message/tool-call traces (`qwen_agent/trace.json`), `random_search/random_search_log.json`, `cv_results.json`, and 1,200-row test predictions (`stage2_moe`, `qwen_agent`, `random_search`); aggregated tables/metadata in `outputs/stage3/summary/` and plots in `outputs/stage3/figures/`.
+- `outputs/stage3_dev/qwen_demo/` and `outputs/stage3_dev/frozen_v3_*/` — starter setup trace and pre-freeze development verification traces.
+- `outputs/analysis/` — empirical scenario diagnostics (`window_comparator_all.csv`, `nonlinear_residual_tests_all.csv`, `stage2_eur_dist_terciles_all.csv`, `genotype_ridge_covariate_sensitivity.csv`).
+- `docs/stage{1,2,3}.md` and `report/report.pdf` — detailed stage documentation and final 6–8 page project report.
+
+---
+
+## Download and arrange the project (Starter Reference)
 
 1. Get the scripts and documents from this repository. Choose **Code → Download ZIP** and extract it, or clone the repository:
 
@@ -25,7 +76,7 @@ The repository contains the project description (`COMP565_PRSAgents_project_desc
 - **Stage 1:** `stages/stage1_fit.py` is the source-fitting and transfer reference, `simulate/prs.py` supplies the variational-fitting helper, and `fit_stage1.py` exports source weights, target scores, and transfer matrices.
 - **Stage 2:** `moeprs.py` supplies the compact model; `stage2_demo.py` gives a minimal example; `stage2_baselines.py` runs the baseline comparisons (`baselines.py` is its compatibility entry point). `models.py` supplies the shared baseline models. `stages/stage1_moeprs.py` provides compatibility adapters and optional Stage 3 variants.
 - **Stage 3:** `qwen_prs_agent.py` demonstrates actual Ollama tool calls; `cv_tools.py` supplies the training-CV scaffold; `fixed_search.py` provides the non-LLM comparison; `paired_contrasts.py` compares results on common replicates.
-- **Environment:** `requirements.txt` and `requirement.txt` contain the same pinned dependencies. The `__init__.py` files in `simulate/` and `stages/` make those directories importable. `.gitignore` excludes downloaded data, ZIPs, environments, and generated outputs from Git.
+- **Environment:** `requirements.txt` and `requirement.txt` contain the same pinned dependencies. The `__init__.py` files in `simulate/` and `stages/` make those directories importable. `.gitignore` excludes downloaded `data/`, ZIPs, `.venv/`, and scratch development directories while tracking the completed deliverable outputs (`outputs/stage1/`, `outputs/stage2/`, `outputs/stage3/`, `outputs/analysis/`, `outputs/stage3_dev/qwen_demo/`, and `outputs/stage3_dev/frozen_v3_*/`).
 
 ## Downloaded data
 

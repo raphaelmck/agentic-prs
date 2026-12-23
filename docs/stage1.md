@@ -73,9 +73,10 @@ Across the 20 block-LD development fits:
 
 ## 4. Stage 1 Batch Run Results (`src/stage1/run_stage1.py`)
 
-### 4.1 Hygiene, Exports, and Convergence
+### 4.1 Hygiene, Alignment, Scoring Convention, and Convergence
 - **Runtime:** `62.86 s` for all 4 scenarios × 10 replicates (200 fits).
-- **Hygiene:** Source weights use discovery data only; target genotype and score standardization is fitted on `split == 0` (`idx_train`) only and applied unchanged to val/test; transfer incremental $R^2$ adjusts strictly for `age` and `sex` from `eval_genotypes.npz`. Separate summary tables are exported for all 10 replicates, development replicate 0, and non-development replicates 1–9 (`outputs/stage1/summary/`).
+- **Variant order and allele-orientation check:** Before fitting, `_check_alignment` (`src/stage1/run_stage1.py`) verifies variant count ($M = 1{,}000$), `block_of_snp` length, finite summary statistics and LD entries, and unit LD diagonals (`diag(R) == 1.0`). Across all 200 fitted score columns (`40 datasets × 5 populations`), our `target_scores.csv` columns correlate `r = 0.9409–0.9999` (median `0.9752`, mean `0.9740`; `0.9999` on `shared_effects` replicate 0 where the shared LD matrix is in-sample, and `0.9528–0.9857` on `ancestry_dependent` replicate 3) with the supplied `scores.npz` VIPRS scores, confirming consistent variant order and allele orientation.
+- **Hygiene & scoring convention:** Source weights use discovery data only. Whereas the supplied `scores.npz` columns are standardized across all `4,000` target individuals, our Stage 1 `target_scores.csv` standardizes both target genotypes and resulting scores strictly on the `2,000` training individuals (`split == 0`) and reuses those parameters unchanged on validation (`split == 1`) and test (`split == 2`), as required by Section 4. Transfer incremental $R^2$ adjusts strictly for `age` and `sex` from `eval_genotypes.npz`. Separate summary tables are exported for all 10 replicates, development replicate 0, and non-development replicates 1–9 (`outputs/stage1/summary/`).
 - **Convergence:** `200/200` fits had strictly monotonic ELBO; `188/200` met `max(|Δw|) < 1e-7` within 200 iterations. The `12/200` nonconverged fits are flagged in `outputs/stage1/summary/nonconverged_fits.csv` (5 `EUR`, 4 `SAS`, 3 `EAS`; final `max_delta` `1.77e-07` to `5.13e-05`, all monotonically ascending in ELBO).
 
 ### 4.2 Portability Summary (Mean ± SE across 10 Replicates)
