@@ -9,3 +9,11 @@ outputs/stage3_dev/*
 !outputs/stage3_dev/frozen_v3_*/
 !outputs/stage3_dev/qwen_demo/
 .DS_Store
+
+# Archived report drafts (not part of the submission)
+archive/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out

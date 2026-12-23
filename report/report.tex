@@ -1,0 +1,295 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{0pt}
+\setlist{leftmargin=1.3em,itemsep=2pt,topsep=2pt}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries PRSAgents: Personalized Polygenic Risk Prediction with AI Agents}\\[4pt]
+  {\normalsize COMP 565 (Fall 2026) Course Project Report}\\[2pt]
+  {\small Rapha\"el Michnik \quad Sofia Fillipov}
+\end{center}
+
+\section{Introduction}\label{sec:intro}
+
+A polygenic risk score fitted in one population usually predicts worse in another. Causal effects can differ between ancestries, and even identical effects transfer imperfectly, because allele frequencies and linkage disequilibrium (LD) differ and the variants a score relies on tag the causal variants differently. The largest discovery cohorts are European, while the target here is a small admixed cohort. Instead of refitting variant weights on 2{,}000 target individuals, we reuse five ancestry-specific scores and ask how far personalized combination and agent-driven refinement can take them.
+
+The project has three stages. Stage~1 (Section~\ref{sec:stage1}) fits one VIPRS score per discovery source from summary statistics and measures how each transfers across ancestries. Stage~2 (Section~\ref{sec:stage2}) freezes the five scores and combines them with a PC-gated mixture of experts (MoEPRS). It is compared at several training sizes against the best single score, a global combination and refitting on target genotypes. The fitted mixture is the incumbent for Stage~3 (Section~\ref{sec:stage3}), where a local LLM agent runs its own cross-validated experiments and is compared with random search under the same budget. Section~\ref{sec:scenarios} checks, scenario by scenario, whether the planted structure shows up in our results. Section~\ref{sec:oracle} places all models on one ladder and accounts for the gap to the oracle. Code, frozen outputs and complete agent traces are in the repository (\texttt{src/}, \texttt{outputs/}, \texttt{docs/}).
+
+
+\section{Evaluation Protocol}\label{sec:protocol}
+
+\textbf{Splits and leakage.} We use all four scenarios, each with 10 replicates, and the provided split of 2{,}000 training, 800 validation and 1{,}200 test individuals. All fitting, tuning (by 3-fold training cross-validation) and standardization use training individuals only, and source variant weights use discovery statistics only. Validation is used for reporting and for one predeclared decision: Stage 3's check of whether to keep its proposal. No model is refitted on training plus validation. Test phenotypes are withheld, and we submit frozen test predictions for every method. Replicate 0 of each scenario was used to develop Stage 3.
+
+\textbf{Metrics.} The primary metric is incremental $R^2$, $R^2(y \sim c + \hat y) - R^2(y \sim c)$, fitted on the individuals being scored. Because it refits the prediction's scale, we also report frozen-prediction MSE and the calibration slope (observed regressed on predicted; 1 is ideal). Admixture proportions are not released, so to measure accuracy by ancestry we split individuals into thirds by distance in standardized PC1--PC2 space from a European reference point. That point is the mean of the 15\% of training individuals with the largest PC1$\,+\,$PC2, where the EUR score predicts best. We flag any method that loses ground in the least-European third.
+
+\textbf{Uncertainty.} Replicates are independent cohorts. Differences between methods (0.003--0.007 $R^2$) are about the size of the noise within a single replicate. Every comparison is therefore paired: we compute the difference per replicate, then report the mean $\pm$ SE across replicates. All results reported here are validation or training-CV estimates; test performance is scored by the instructor after submission.
+
+\section{Stage 1: Source Scores and Portability}\label{sec:stage1}
+
+\textbf{Fitting.} We adapted our Assignment~1 VIPRS implementation and fit one model per discovery source: EUR, AFR, EAS, SAS and AMR, with 20{,}000, 5{,}000, 5{,}000, 3{,}000 and 1{,}000 individuals. Each fit uses that source's summary statistics and LD matrix. Each standardized effect has a spike-and-slab prior: zero with probability $1-\pi$, otherwise $\mathcal{N}(0, 1/\tau_\beta)$. Mean-field variational inference updates each variant's inclusion probability and posterior mean by coordinate ascent. The 10 LD blocks are unlinked by construction, so off-block LD entries are sampling noise and we set them to zero; on 20 development fits this beat full LD by $+0.016$ matched $R^2$. $\pi$ and $\tau_\beta$ are updated by empirical Bayes, with $\pi$ bounded to $[10^{-4}, 0.5]$, and the residual variance is fixed at $1-h^2$ using the released $h^2=0.6$. We initialize at $\pi=0.01$ and $\tau_\beta = M\pi/h^2$. Fitting stops when the largest weight change falls below $10^{-7}$, or after 200 iterations.
+
+\textbf{Checks.} The ELBO increased monotonically in all 200 fits (5 sources $\times$ 40 datasets). 188 fits met the tolerance; the other 12 stopped at 200 iterations with a final largest weight change of at most $5\times10^{-5}$. The upper bound on $\pi$ was active in 93 fits, but relaxing it to $0.999$ changed matched $R^2$ by only $-0.0001$ on average across the development fits. Scores are computed from target genotypes standardized on the training individuals, then standardized on those same individuals. The supplied scores are standardized over all 4{,}000 individuals instead, so the two differ slightly by design. Even so, ours correlate $0.94$ to $0.9999$ with the supplied VIPRS scores (median $0.975$, none negative), which confirms that variant order and allele orientation match. All later stages use our own scores. Transfer is measured as incremental $R^2$ above age and sex, the only covariates the transfer files provide.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_stage1_transfer.pdf}
+  \caption{\textbf{Stage 1 transfer matrices.} Incremental $R^2$ above age and sex in each transfer cohort (mean $\pm$ SE over 10 replicates). Bold cells are matched ancestry; discovery sizes are in parentheses.}
+  \label{fig:s1}
+\end{figure}
+
+\textbf{Identical effects still transfer poorly} (Figure~\ref{fig:s1}a). In \texttt{shared\_effects}, off-diagonal $R^2$ averages $0.048 \pm 0.006$, against $0.153 \pm 0.008$ on the diagonal. The EUR score keeps only $13.5\% \pm 2.0\%$ of its EUR accuracy in AFR ($0.032$ vs.\ $0.234$). Because the effects are equal, this loss comes from allele-frequency and LD differences alone.
+
+\textbf{Divergent effects remove most of the rest} (Figure~\ref{fig:s1}b). In \texttt{ancestry\_dependent}, off-diagonal $R^2$ falls to $0.010 \pm 0.001$ and EUR-in-AFR to $2.0\% \pm 0.6\%$ of EUR-in-EUR, while the diagonal holds ($0.134 \pm 0.005$). \texttt{locus\_varying} ($0.019 \pm 0.005$ off-diagonal) and \texttt{nonlinear\_link} ($0.022 \pm 0.002$) fall in between.
+
+\textbf{Sample size versus ancestry match.} In the admixed AMR cohort, the EUR score, with 20 times the AMR discovery sample, beats the AMR score by $0.052 \pm 0.007$ when effects are shared. When effects diverge, the AMR score leads by $0.021 \pm 0.012$.
+
+\textbf{No NAT expert.} NAT has no discovery cohort. Its best fixed source reaches $0.095 \pm 0.014$ under shared effects (EAS), but only $0.024 \pm 0.005$ under ancestry-dependent effects (AMR).
+
+So no single score works everywhere, and the best source depends on ancestry. This is the case for Stage~2. One limitation carries forward. Each population has a single reference LD matrix, shared by all 40 datasets, and it reproduces the supplied weights only on \texttt{shared\_effects} replicate~0, so for the other 39 datasets it is out of sample.
+
+
+\section{Stage 2: Personalized Mixture of Experts}\label{sec:stage2}
+
+\textbf{Model.} We use the provided \texttt{moeprs.py} unchanged, with the required settings: 10 gate PCs, gate penalty $0.01$ and 40 EM cycles. For individual $i$,
+\[
+\hat y_i = a_0 + c_i^\top\alpha + \textstyle\sum_{k=1}^{5} \pi_k(g_i)\,\gamma_k S_{ik}, \qquad \pi(g_i) = \mathrm{softmax}\big(\theta^\top [1, g_i]\big),
+\]
+where $S_{ik}$ are the five frozen Stage~1 scores, the covariates $c_i$ (age, sex, PC1--10) enter globally, and the gate reads only the PCs $g_i$. The gate gives each person nonnegative source weights that sum to one.
+
+\textbf{EM.} Training treats each phenotype as if one latent expert had generated it. The E-step gives each individual a responsibility for each expert, proportional to the gate probability $\pi_k(g_i)$ times the Gaussian likelihood of the observed phenotype under that expert. The M-step holds the responsibilities fixed and updates, in turn:
+the expert calibrations $\gamma_k$, by responsibility-weighted least squares;
+the intercept and covariate effects, by least squares;
+the shared variance $\sigma^2$, from the weighted residuals;
+and the gate, by penalized softmax regression of the responsibilities on the PCs.
+Responsibilities depend on the phenotype, so they exist only during training. A new individual is predicted from the gate probabilities alone.
+
+\textbf{Baselines.} All baselines use the same individuals, covariates and scores, and all are tuned by 3-fold training CV:
+the best single score, chosen by CV error;
+MultiPRS, a ridge stacking of the covariates and the five scores with one global weight per score;
+and ridge regression on the covariates plus the 1{,}000 typed variants.
+The starter ridge pipeline also penalizes the covariates, so we add a variant with unpenalized covariates as a sensitivity check.
+
+\textbf{Fit checks.} Across all 160 MoE fits (4 scenarios $\times$ 10 replicates $\times$ 4 training sizes), predictions were finite, gate weights were nonnegative and summed to one (error below $10^{-15}$), and the training log-likelihood never decreased. Every fit ran all 40 EM cycles without meeting the $10^{-6}$ tolerance. The last five cycles still added a median 1\% (at most 5.5\%) of the total likelihood gain, so the fits had essentially plateaued.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Stage 2 at $n=2{,}000$} (validation, 10 replicates). Top block: mean incremental $R^2$ and frozen-prediction MSE. Bottom block: paired MoE minus baseline in units of $10^{-3}$, mean (SE). A negative $\Delta$MSE means MoE has the lower error.}
+\label{tab:s2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l cc cc cc cc@{}}
+\toprule
+ & \multicolumn{2}{c}{Shared effects} & \multicolumn{2}{c}{Ancestry-dependent} & \multicolumn{2}{c}{Locus-varying} & \multicolumn{2}{c}{Nonlinear link} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+ & $R^2$ & MSE & $R^2$ & MSE & $R^2$ & MSE & $R^2$ & MSE \\
+\midrule
+Best single PRS & 0.086 & 0.196 & 0.023 & 0.338 & 0.042 & 0.287 & 0.053 & 0.299 \\
+MultiPRS        & 0.125 & 0.187 & 0.045 & 0.329 & 0.073 & 0.276 & 0.078 & 0.290 \\
+Genotype ridge  & 0.077 & 0.212 & 0.054 & 0.348 & 0.080 & 0.290 & 0.039 & 0.320 \\
+Stage 2 MoE     & 0.130 & 0.185 & 0.053 & 0.325 & 0.081 & 0.273 & 0.078 & 0.290 \\
+\midrule
+ & $\Delta R^2$ & $\Delta$MSE & $\Delta R^2$ & $\Delta$MSE & $\Delta R^2$ & $\Delta$MSE & $\Delta R^2$ & $\Delta$MSE \\
+MoE $-$ best single & $+43.8$ (5.5) & $-11.1$ (1.7) & $+29.8$ (4.6) & $-12.7$ (1.9) & $+38.9$ (4.7) & $-14.3$ (2.1) & $+25.6$ (4.2) & $-9.6$ (2.4) \\
+MoE $-$ MultiPRS    & $+5.0$ (1.5)  & $-1.4$ (0.5)  & $+7.7$ (2.2)  & $-3.6$ (1.2)  & $+7.4$ (2.2)  & $-2.8$ (1.0)  & $+0.4$ (3.0)  & $-0.3$ (1.1) \\
+MoE $-$ ridge       & $+52.8$ (4.8) & $-27.0$ (2.4) & $-0.8$ (7.9)  & $-22.4$ (6.2) & $+0.2$ (9.3)  & $-17.3$ (2.6) & $+38.9$ (8.4) & $-30.4$ (3.2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Personalization pays in three scenarios} (Table~\ref{tab:s2}). In \texttt{shared\_effects}, \texttt{ancestry\_dependent} and \texttt{locus\_varying}, MoE beats MultiPRS by $+0.005$ to $+0.008$ $R^2$, winning 9 of 10 replicates in each, and frozen MSE agrees. Pooled over all 40 datasets the gain is $+0.0051 \pm 0.0012$, with 33 of 40 wins. It helps even with identical effects, plausibly because each score tags the causal variants best in its own ancestry's LD. The gain is largest where portability fails: in the least-European third (Section~\ref{sec:protocol}) it is $+0.011 \pm 0.004$, $+0.007 \pm 0.002$ and $+0.013 \pm 0.003$ in the three scenarios. In \texttt{nonlinear\_link} there is no gain ($+0.0004 \pm 0.0030$), and in the least-European third MoE is slightly \emph{worse} than MultiPRS ($0.055$ vs.\ $0.058$, $-0.003 \pm 0.003$). Here the misspecification lies in the link, not in the weights.
+
+\textbf{Reuse versus refitting.} MoE clearly beats genotype ridge in \texttt{shared\_effects} and \texttt{nonlinear\_link}, but only ties in the two scenarios where effects are least shared. On frozen MSE it wins in every scenario, partly because penalizing the covariates miscalibrates ridge: its calibration slopes are $0.79$--$0.89$, and $1.41$ in \texttt{nonlinear\_link}, against $0.96$--$1.02$ for MoE. With unpenalized covariates, ridge calibration recovers ($0.98$--$1.04$) but the pattern holds. MoE still leads by $+0.052 \pm 0.005$ in \texttt{shared\_effects} and $+0.038 \pm 0.008$ in \texttt{nonlinear\_link}, while ridge is level or slightly ahead in \texttt{ancestry\_dependent} ($-0.004 \pm 0.008$) and \texttt{locus\_varying} ($-0.006 \pm 0.011$). Ridge also beats MoE in the middle third of \texttt{ancestry\_dependent} ($0.072$ vs.\ $0.044$), and in the middle and least-European thirds of \texttt{locus\_varying}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_stage2_gate.pdf}
+  \caption{\textbf{Fitted gate weights against PC1 and PC2} (\texttt{ancestry\_dependent}, replicate~0, the 800 validation individuals). Each panel colors individuals by the weight the gate gives one expert.}
+  \label{fig:s2gate}
+\end{figure}
+
+\textbf{The gate follows ancestry but keeps mixtures} (Figure~\ref{fig:s2gate}). Averaged over the \texttt{ancestry\_dependent} replicates, the EUR weight rises with PC1 and PC2 (correlations $+0.47$ and $+0.31$), the AFR weight rises as PC2 falls ($-0.67$), and the EAS weight rises as PC1 falls ($-0.50$). The other scenarios show the same pattern. The gate never collapses onto one expert: mean gate entropy is $1.47$ nats (uniform weights give $1.61$), and the largest weight averages $0.37$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_stage2_sweep.pdf}
+  \caption{\textbf{Nested sample-size sweep.} Paired validation $\Delta R^2$ of MoE minus MultiPRS and of MoE minus genotype ridge (the exported ridge, which penalizes covariates) at nested training subsets. Lines are means and bands $\pm 1$ SE over 10 replicates.}
+  \label{fig:s2sweep}
+\end{figure}
+
+\textbf{Gating needs data} (Figure~\ref{fig:s2sweep}). With 250 training individuals the gate's 55 parameters overfit, and MoE loses to MultiPRS in every scenario, by $0.009$ to $0.035$. It roughly breaks even by 1{,}000 and gains at 2{,}000 in three scenarios. Reuse wins early: MoE beats ridge at 250 and 500 everywhere, and ridge catches up only at 2{,}000, and only where effects are least shared. Accuracy is still rising at 2{,}000, which also explains why 3-fold CV, fitting on 1{,}333 individuals, underestimates validation $R^2$: by $0.008$ to $0.017$ for MoE, and by up to $0.024$ for ridge. The frozen MoE is the incumbent for Stage~3.
+
+
+\section{Stage 3: Agent-Driven Refinement}\label{sec:stage3}
+
+Stage 3 asks whether a local LLM agent can improve the frozen Stage 2 model by running its own experiments, and whether it does so better than random search with the same budget.
+
+\subsection{Design}
+
+\textbf{Search space.} The five source scores (our own Stage 1 VIPRS fits), the PC-only softmax gate and additive age and sex are held fixed. Four settings may change: the number of gate PCs $\{2,3,5,10\}$, the gate penalty $\{0.001,0.01,0.1,1\}$, a linear or quadratic gate on the PCs, and one of three links. The links are the identity; the starter's fixed signed power $\mathrm{sign}(s)\,|s|^{1.5}$, applied to each expert score with no penalty; and a monotone spline on the mixed genetic score, penalized toward the identity. This gives 96 configurations, including Stage 2 (10 PCs, penalty $0.01$, linear gate, identity link).
+
+\textbf{Evaluation.} Every candidate is scored by 3-fold cross-validation (CV) on the training split, with the same folds for all candidates and both controllers. The spline is calibrated by an inner split within each fitting fold, so no label calibrates its own prediction. Relative to Stage 2, each evaluation returns the paired change in squared error with its standard error, residual curvature against the genetic score, PRS-by-PC residual correlations (evidence of a gate problem), and fit within each ancestry third. That standard error is computed across individuals with the fitted models held fixed, so it ignores fold overlap and adaptive selection. The prompt tells the agent it is descriptive only, and all the uncertainty we report is across replicates.
+
+\textbf{Controllers.} The \emph{Qwen agent} runs \texttt{qwen3:8b} through Ollama (\texttt{think=False}, temperature 0). It has tools to evaluate, diagnose, review its history and select. Each evaluation call must state what it read in earlier results and what it expects. Python validates arguments, caches repeats, returns errors, and caps a run at 28 model turns. The agent never sees scenario names, validation data or test data. \emph{Random search} evaluates 12 candidates in a seeded random order.
+
+\textbf{Shared rules.} Both controllers get 12 candidates, Stage 2 included. Failed fits count against the budget; cached repeats do not. Inner spline fits are logged separately. Both propose the lowest-CV-error candidate, a rule Python enforces, so the agent controls \emph{which experiments run and when to stop}, not which one wins. The proposal and Stage 2 are then refitted on the full training split and compared once on validation, and Stage 2 is kept if the proposal's validation MSE is higher. The kept training fits produce the frozen test predictions, exported for Stage 2, Qwen and random search on all 40 datasets.
+
+\textbf{Protocol.} Code, prompt and rules were frozen after development on replicate 0, so results use replicates 1--9 (36 datasets). We score each controller's \emph{proposal}, before the validation check, because the check itself uses validation. This is our second full run. After the first, we fixed four setup errors and re-ran on the same datasets, so validation had been seen once before; test had not. The errors, the first run's results and our initial run of the starter agent are documented in \texttt{docs/stage3.md}. All runs used \texttt{qwen3:8b} (digest \texttt{500a1f067a9f}) on Ollama 0.31.2, on an Apple M5 Pro with 48\,GB RAM. Package versions, seeds and the full prompt are in \texttt{outputs/stage3/summary/stage3\_run\_metadata.json}. Messages, tool results, fit counts and timings for every run are in \texttt{outputs/stage3/}.
+
+\subsection{Results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_stage3_gains.pdf}
+  \caption{\textbf{Gains over Stage 2 (36 datasets).} Points are means and bars are $\pm 1$ SE across replicates. (a)~Filled points show each controller's proposal on validation. Open points show the cross-validated training estimate that led to the proposal. (b)~Qwen minus random search on validation.}
+  \label{fig:s3gains}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\caption{\textbf{Cross-validation and confirmation results} (replicates 1--9 of each scenario, 36 datasets). Gains over Stage 2 are in units of $10^{-3}$ incremental $R^2$, shown as mean (SE) across replicates. ``Kept'' counts proposed changes that passed the validation check, out of proposals that differed from Stage 2. The final column is the paired gain in frozen-prediction validation MSE.}
+\label{tab:s3}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l ccc ccc cc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen agent} & \multicolumn{3}{c}{Random search} & \multicolumn{2}{c}{Qwen $-$ random} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Scenario & CV gain & Val.\ gain & Kept & CV gain & Val.\ gain & Kept & Val.\ $\Delta R^2$ & Val.\ MSE gain \\
+\midrule
+Shared effects      & $+6.0$ (1.8) & $+2.9$ (1.8) & 7/8  & $+5.4$ (1.8) & $+1.8$ (1.6) & 6/7  & $+1.2$ (1.0) & $+0.2$ (0.2) \\
+Ancestry-dependent  & $+3.2$ (0.9) & $+0.8$ (1.4) & 4/8  & $+1.5$ (1.1) & $-0.2$ (1.0) & 2/5  & $+1.0$ (1.1) & $+0.4$ (0.5) \\
+Locus-varying       & $+4.2$ (0.6) & $+2.5$ (1.2) & 7/9  & $+2.9$ (1.0) & $+1.5$ (1.4) & 4/6  & $+1.0$ (1.1) & $+0.3$ (0.4) \\
+Nonlinear link      & $+7.2$ (0.8) & $+6.7$ (2.4) & 7/9  & $+4.8$ (0.9) & $+2.8$ (1.8) & 6/9  & $+3.9$ (2.1) & $+1.2$ (0.7) \\
+\midrule
+All (36)            & $+5.1$ (0.6) & $+3.2$ (0.9) & 25/34 & $+3.6$ (0.6) & $+1.5$ (0.7) & 18/27 & $+1.8$ (0.7) & $+0.5$ (0.2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The agent improves on Stage 2 more than random search does} (Figure~\ref{fig:s3gains}, Table~\ref{tab:s3}). Qwen's proposal raises validation $R^2$ by $+0.0032 \pm 0.0009$, against $+0.0015 \pm 0.0007$ for random search. Paired on each dataset, Qwen beats random search by $+0.0018 \pm 0.0007$ (19 wins, 14 losses, 3 ties), and by $+0.0016 \pm 0.0006$ after the validation check. Frozen-prediction MSE agrees: Qwen's is lower by $0.00053 \pm 0.00024$. Calibration slopes stay between $0.99$ and $1.00$ for all three models, so the gain is not a rescaling artefact. These gains are small next to Stage 2's validation $R^2$ of about $0.08$.
+
+\textbf{The gain is concentrated in \texttt{nonlinear\_link}}, where Qwen gains $+0.0067 \pm 0.0024$ over Stage 2 and $+0.0039 \pm 0.0021$ over random search. In the other three scenarios it leads random search by about $0.001$, within one SE. It also does not help the least-European third, where portability fails most: $R^2$ there is $0.0779$ for Qwen, $0.0783$ for random search and $0.0766$ for Stage 2.
+
+\textbf{Cross-validation overstates the gain.} Each proposal is the best of 8 to 12 noisy CV estimates, so its CV score is biased upward. On validation, Qwen keeps about 60\% of its CV gain ($0.0051 \to 0.0032$) and random search about 40\% ($0.0036 \to 0.0015$). The check reverted 9 of Qwen's 34 proposed changes and 9 of random search's 27. The exception is the spline in \texttt{nonlinear\_link}, which keeps almost all of its gain ($0.0072 \to 0.0067$), as expected if it captures real structure.
+
+\subsection{How the Agent Searched}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_stage3_search.pdf}
+  \caption{\textbf{How the two controllers searched.} (a)~Best cross-validated gain over Stage 2 found so far, by number of candidates evaluated. The line is the mean over 36 runs and the band is $\pm 1$ SE. Qwen runs that stopped early hold their final value. (b)~Number of runs, out of 9 per scenario, whose proposed model uses the monotone-spline link.}
+  \label{fig:s3search}
+\end{figure}
+
+\textbf{It searched near the incumbent} (Figure~\ref{fig:s3search}a). After 3 evaluations, Qwen's best candidate was about as good as random search's best after 12, and Qwen stopped after 8.1 evaluations on average. 93\% of its candidates differed from its best model so far in at most two settings, against 37\% for random search. It kept the gate penalty at $0.01$ in 80\% of candidates and never used $1.0$. As a result, 51\% of its candidates beat Stage 2 in CV, against 23\% for random search.
+
+\textbf{It responded to evidence.} One run (\texttt{nonlinear\_link}, replicate 9) shows how; paired CV gains are in units of $10^{-3}$. 5 PCs with the power link made CV error worse ($-1.5$, $z=-2.5$). Qwen wrote that a power transform ``might not capture'' the curvature and tried the spline ($+0.4$). A quadratic gate did worse ($-0.7$), so it returned to the spline and pruned the gate to 3 PCs ($+0.6$), then 2 ($+0.7$). Four further variants failed to beat that model, which it selected and which passed the check. Its final justification called $z=1.06$ ``statistically meaningful'', although the prompt forbids that phrasing. Twenty of the 36 justifications used ``statistically''. The slip was harmless, because Python enforces the selection rule.
+
+\textbf{Why each retained change was kept.} All 25 of Qwen's retained changes use fewer gate PCs (2, 3 or 5 instead of 10), and 16 also add the spline. Each was kept only because it lowered CV error and then did not raise validation error. Plausibly, the first few PCs carry the ancestry structure and the higher ones add noise to the gate.
+
+\textbf{The spline choice came from CV, not from reading diagnostics} (Figure~\ref{fig:s3search}b). Qwen proposed the spline in 9 of 9 \texttt{nonlinear\_link} runs and 5 of 9 \texttt{shared\_effects} runs; random search did so in 3 and 1. Yet Qwen \emph{tried} it more often in \texttt{shared\_effects} (38 evaluations) than in \texttt{nonlinear\_link} (30), and it opened 35 of 40 runs with the same first move. So the agent paired the spline with good gate settings, and CV kept it where it helped. Random search's spline candidates usually came with poor gate settings. Spline wins in \texttt{shared\_effects}, which has no planted nonlinearity, suggest that part of the benefit is a general monotone recalibration of the genetic score.
+
+\subsection{Limitations}
+
+\textbf{Cost.} Qwen used a third fewer fits but was slower in wall-clock time (48\,s per dataset against 14\,s). Fits are cheap here, and part of the saving comes from the design, since random search has no stopping rule.
+
+\textbf{Reach.} The search space cannot capture two things. In \texttt{nonlinear\_link}, residual tests show a gene-by-age interaction worth about $0.02$ $R^2$, about three times the spline's gain, but age must stay additive. \texttt{locus\_varying} would need weights that vary by genomic region (Section~\ref{sec:scenarios}).
+
+\textbf{Reliability and repeatability.} All 40 runs finished normally, every fit succeeded, and the agent recovered from the three invalid tool calls that Python caught. Fixed settings do not guarantee identical generations, so we checked repeatability on three development datasets (replicate 0 of \texttt{shared\_effects}, \texttt{ancestry\_dependent} and \texttt{nonlinear\_link}). Each was run twice with the frozen settings, once as the pre-batch check and once in the final batch. Both runs evaluated the same candidates in the same order and made the same selection, and the model's messages were identical. Three datasets on one machine are a small check, not a guarantee across hardware or Ollama versions.
+
+\textbf{Takeaway.} Under identical budgets, folds and rules, a small local agent found better configurations than random search, mainly by searching near a known-good model. Most of the gain is in the scenario with a nonlinear link. The gains are about $0.002$ to $0.004$ $R^2$, and the validation data were used once before. The instructor's scoring of the frozen test predictions is therefore the clean check.
+
+\section{What Each Scenario Reveals}\label{sec:scenarios}
+
+For each scenario, Table~\ref{tab:scen} asks two questions. Is the planted structure visible in our own results? And does any model exploit it? Two diagnostics were added for this. The first regresses the Stage~2 validation residuals on $z^2$ and $z\cdot$age, where $z$ is the standardized Stage~2 genetic score. The second is the optional \texttt{fit\_window\_weights} comparator, which lets source weights vary by genomic window. It uses our Stage~1 scores but the \emph{supplied} window contrasts, which are built from the supplied VIPRS weights. This is the only place we use supplied scores.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Scenario analysis.} Validation $R^2$ differences, mean $\pm$ SE over 10 replicates; Stage~3 values use replicates 1--9.}
+\label{tab:scen}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Scenario (planted) & Evidence the structure is present & What exploited it & Where models lost \\
+\midrule
+\texttt{shared\_\allowbreak effects} (identical effects) &
+EUR score keeps 13.5\% of its accuracy in AFR; no residual curvature or gene-by-age signal (joint extra $R^2$ 0.002). &
+Combination ($+0.039$ over the best single score). Ancestry weighting still helps: MoE $-$ MultiPRS $+0.0050 \pm 0.0015$, and $+0.011$ in the least-European third. &
+MoE overfits below about 1{,}000 individuals. Qwen proposed the spline in 5 of 9 runs with no planted nonlinearity: a general recalibration. \\
+\texttt{ancestry\_\allowbreak dependent} (effects differ) &
+Off-diagonal transfer falls to 0.010 while the diagonal holds; in AMR the AMR score overtakes EUR; gate weights follow the PCs. &
+Personalization, with its largest gain: MoE $-$ MultiPRS $+0.0077 \pm 0.0022$ (9 of 10 replicates). &
+Ridge ties MoE at 2{,}000 and leads in the middle third. Stage~3 adds $+0.0008 \pm 0.0014$; Qwen kept Stage~2 in 5 of 9 runs. \\
+\texttt{locus\_\allowbreak varying} (sharing varies by block) &
+Window weights beat MultiPRS by $+0.0135 \pm 0.0037$ here, and in no other scenario ($-0.006$ to $+0.002$). &
+MoE captures the ancestry part ($+0.007$ over MultiPRS); window weights add a weak $+0.0061 \pm 0.0038$ over MoE. &
+A genome-wide gate cannot vary by region. Ridge beats MoE in the middle and least-European thirds. \\
+\texttt{nonlinear\_\allowbreak link} (curved liability) &
+Only here do residuals correlate with $z^2$ ($0.061 \pm 0.017$) and $z\cdot$age ($0.153 \pm 0.010$), worth an extra 0.005 and 0.020 $R^2$. &
+Stage~3's monotone spline, proposed by Qwen in 9 of 9 runs: $+0.0067 \pm 0.0024$ over Stage~2, keeping almost all of its CV gain. &
+The gate gains nothing over MultiPRS and loses in the least-European third. The $z\cdot$age part is out of reach, because age must stay additive. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each planted structure shows up in its own scenario and nowhere else. Curvature and gene-by-age signal appear only in \texttt{nonlinear\_link}, window gains only in \texttt{locus\_varying}, and the near-total collapse of off-ancestry transfer only in \texttt{ancestry\_dependent}. Each model exploits what its class can reach: global combination everywhere, PC gating where the best source depends on ancestry, and a monotone link where liability is curved. What remains needs structure the permitted models exclude, namely region-varying weights and interactions with age.
+
+
+\section{Oracle Assessment}\label{sec:oracle}
+
+We place every model on one validation ladder (Table~\ref{tab:ladder}) and explain the remaining gap from our own evidence. 
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Validation ladder} (incremental $R^2$, all 10 replicates). Steps are paired differences, mean (SE). The Qwen rung is the submitted model, chosen after the validation check, so it is slightly optimistic. The last row is the EUR score in the EUR transfer cohort (Stage~1).}
+\label{tab:ladder}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l ccccc@{}}
+\toprule
+ & Shared & Ancestry-dep. & Locus-var. & Nonlinear & All 40 \\
+\midrule
+Best single PRS                        & 0.086 & 0.023 & 0.042 & 0.053 & 0.051 \\
+\quad $+$ combine sources (MultiPRS)   & $+0.039$ (0.005) & $+0.022$ (0.004) & $+0.031$ (0.005) & $+0.025$ (0.004) & $+0.029$ (0.003) \\
+\quad $+$ personalize (Stage 2 MoE)    & $+0.005$ (0.002) & $+0.008$ (0.002) & $+0.007$ (0.002) & $+0.000$ (0.003) & $+0.005$ (0.001) \\
+\quad $+$ agent refinement (Qwen)      & $+0.004$ (0.001) & $+0.002$ (0.001) & $+0.003$ (0.001) & $+0.007$ (0.002) & $+0.004$ (0.001) \\
+Qwen agent (submitted)                 & 0.134 & 0.055 & 0.083 & 0.085 & 0.089 \\
+\midrule
+Matched EUR score, EUR cohort          & 0.234 & 0.203 & 0.212 & 0.137 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Combining sources is by far the largest step. Personalization and agent refinement each add about $0.004$--$0.005$, and genotype ridge (pooled $0.063$) sits below MultiPRS. The best model reaches $0.089$, against a heritability of $0.6$. The gap has four separate sources, and almost none of it comes from search.
+
+\emph{Source-score limits} are the largest. Even in its own ancestry, the EUR score from the largest discovery cohort explains only $0.234$ under shared effects. Causal variants are untyped, discovery samples are finite and unequal, and the reference LD is out of sample for 39 of 40 datasets. Off-ancestry transfer loses most of what remains (Section~\ref{sec:stage1}), and NAT has no expert at all.
+
+\emph{Model restrictions} exclude the gene-by-age interaction, worth about $0.020$ in \texttt{nonlinear\_link}, and region-varying weights, worth about $0.006$ in \texttt{locus\_varying} (Section~\ref{sec:scenarios}).
+
+\emph{Fitting error} remains at 2{,}000 individuals, because accuracy is still rising with sample size (Figure~\ref{fig:s2sweep}).
+
+\emph{Selection uncertainty}: CV overstates the gain of whatever is selected. Qwen keeps about 60\% of its CV gain on validation, the check reverted 9 of 34 proposed changes, and the validation data had been used once before (Section~\ref{sec:stage3}).
+
+
+\section{Conclusion}\label{sec:conclusion}
+
+Reusing source scores works, but most of what limits it is fixed before any target-cohort modelling begins. In Stage~1, allele-frequency and LD differences alone removed most cross-ancestry accuracy, and divergent effects removed nearly all of the rest. In Stage~2, combining the five scores gave the largest gain. PC-gated personalization added about $0.005$ $R^2$ at 2{,}000 individuals, also in the least-European third, but it needs about 1{,}000 training individuals to pay off and does not help when the link is nonlinear. In Stage~3, under identical budgets and rules, a local agent beat random search by $+0.0018 \pm 0.0007$, mainly by searching near the incumbent, and its gain is concentrated in \texttt{nonlinear\_link}. Every gain beyond combination is small, and CV estimates of these gains are optimistic. The main limitations are that the validation data were seen once before the final Stage~3 run, that one LD matrix is shared across datasets, and that the signal involving age or genomic region lies outside the permitted models.
+
+\end{document}
