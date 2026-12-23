@@ -105,23 +105,45 @@ def _safe_corr(a: np.ndarray, b: np.ndarray) -> float:
     return val if np.isfinite(val) else 0.0
 
 
+def eur_distance_tercile_masks(C_ref: np.ndarray, C_eval: np.ndarray) -> list[np.ndarray]:
+    """Partition C_eval into [most_EUR, mid_EUR, least_EUR] terciles via PC1-PC2 distance.
+
+    Uses only reference (training) PC1-PC2 to standardize both axes and define
+    the EUR corner centroid (top 15% of standardized PC1 + PC2), then computes
+    Euclidean distance from that centroid on C_eval.
+    """
+    pc_ref = C_ref[:, 2:4]
+    pc_eval = C_eval[:, 2:4]
+    mu = pc_ref.mean(axis=0)
+    sd = pc_ref.std(axis=0)
+    sd[sd < 1e-8] = 1.0
+    z_ref = (pc_ref - mu) / sd
+    z_eval = (pc_eval - mu) / sd
+    score_ref = z_ref[:, 0] + z_ref[:, 1]
+    eur_centroid = z_ref[score_ref >= np.quantile(score_ref, 0.85)].mean(axis=0)
+    dist = np.linalg.norm(z_eval - eur_centroid, axis=1)
+    q1, q2 = np.quantile(dist, [1.0 / 3.0, 2.0 / 3.0])
+    return [dist <= q1, (dist > q1) & (dist <= q2), dist > q2]
+
+
 class MonotoneGeneticSpline:
     """Regularized monotone piecewise-linear spline applied ONLY to genetic mixture score.
 
     Parameterization:
-        f(z) = w_id * z + sum_m w_m^+ * max(0, z - t_m) + sum_m w_m^- * min(0, z - t_m)
+        f(z) = w_id * z_std + sum_m w_m^+ * max(0, z_std - t_m) + sum_m w_m^- * min(0, z_std - t_m)
     with w_id >= 0, w_m^+ >= 0, w_m^- >= 0, guaranteeing f'(z) >= 0 everywhere.
 
     Predicted phenotype:
         y_hat = c0 + C_std @ alpha_cov + f(z)
 
-    Regularized toward the identity link (w_id = 1, w^+ = 0, w^- = 0):
-        min  mean((y - y_hat)^2) + l2 * ((w_id - 1)^2 + ||w^+||^2 + ||w^-||^2)
+    Regularized toward the identity link (w_id = z_sd, w^+ = 0, w^- = 0):
+        min  mean((y - y_hat)^2) + l2 * ((w_id - z_sd)^2 + ||w^+||^2 + ||w^-||^2)
     """
 
     def __init__(self, l2: float = SPLINE_L2_PENALTY, quantiles: tuple[float, ...] = SPLINE_QUANTILES):
         self.l2 = float(l2)
         self.quantiles = quantiles
+        self.cscale_ = StandardScaler()
 
     def _basis(self, z_std: np.ndarray) -> np.ndarray:
         cols = [z_std]
@@ -131,28 +153,39 @@ class MonotoneGeneticSpline:
             cols.append(np.minimum(0.0, z_std - t))
         return np.column_stack(cols)
 
-    def fit(self, z: np.ndarray, C_std: np.ndarray, y: np.ndarray) -> "MonotoneGeneticSpline":
-        z = np.asarray(z, dtype=np.float64)
-        self.z_mean_ = float(z.mean())
-        self.z_sd_ = float(z.std()) if float(z.std()) > 1e-8 else 1.0
-        z_std = (z - self.z_mean_) / self.z_sd_
+    def fit(
+        self,
+        z_cal: np.ndarray,
+        C: np.ndarray,
+        y: np.ndarray,
+        z_full_train: np.ndarray | None = None,
+    ) -> "MonotoneGeneticSpline":
+        z_cal = np.asarray(z_cal, dtype=np.float64)
+        cal_mu = float(z_cal.mean())
+        cal_sd = float(z_cal.std()) if float(z_cal.std()) > 1e-8 else 1.0
+        z_std = (z_cal - cal_mu) / cal_sd
         self.knots_ = np.quantile(z_std, self.quantiles)
 
+        # Align scoring-time standardization to the full-fold model's training genetic
+        # score distribution (strictly training fold only) so inner-vs-full scale
+        # differences do not shift knot alignment at prediction time.
+        z_ref = z_cal if z_full_train is None else np.asarray(z_full_train, dtype=np.float64)
+        self.z_mean_ = float(z_ref.mean())
+        self.z_sd_ = float(z_ref.std()) if float(z_ref.std()) > 1e-8 else 1.0
+
+        C_std = self.cscale_.fit_transform(C)
         B = self._basis(z_std)  # (n, 1 + 2K)
         p_c = C_std.shape[1]
         p_b = B.shape[1]
-        # Parameter vector: [c0, alpha_cov (p_c), w_id, w^+ (K), w^- (K)]
         X_lin = np.column_stack([np.ones(len(y)), C_std])
         n = float(len(y))
 
-        # Target weight vector for identity link: w_id = z_sd_ (so w_id * z_std == z - z_mean_), hinges = 0
+        # Target weight vector for identity link on z_std: w_id = cal_sd, hinges = 0
         w_target = np.zeros(p_b, dtype=np.float64)
-        w_target[0] = self.z_sd_
+        w_target[0] = cal_sd
 
-        # Initialize at identity link + OLS covariates
-        init_cov = np.linalg.lstsq(X_lin, y - z, rcond=None)[0]
+        init_cov = np.linalg.lstsq(X_lin, y - z_cal, rcond=None)[0]
         x0 = np.concatenate([init_cov, w_target])
-
         bounds = [(None, None)] * (1 + p_c) + [(0.0, None)] * p_b
 
         def loss_and_grad(params: np.ndarray) -> tuple[float, np.ndarray]:
@@ -183,18 +216,23 @@ class MonotoneGeneticSpline:
         z_std = (np.asarray(z, dtype=np.float64) - self.z_mean_) / self.z_sd_
         return self._basis(z_std) @ self.w_spline_
 
-    def predict(self, z: np.ndarray, C_std: np.ndarray) -> np.ndarray:
+    def predict(self, z: np.ndarray, C: np.ndarray) -> np.ndarray:
+        C_std = self.cscale_.transform(C)
         return self.intercept_ + C_std @ self.alpha_cov_ + self.transform_genetic(z)
 
 
 class FrozenMoEVariant:
-    """Fold-safe MoEPRS wrapper with optional regularized aggregate monotone spline."""
+    """Fold-safe MoEPRS wrapper aligned exactly with Stage 2 (raw C, fold-scaled S).
+
+    Standardizes S within each fitting fold (a no-op on full training where Stage 1
+    target_scores.csv is already standardized on idx_train) and passes raw C into
+    MoEPRS so the baseline configuration reproduces Stage 2 identically.
+    """
 
     def __init__(self, config: dict, inner_seed: int = 0):
         self.config = dict(config)
         self.inner_seed = int(inner_seed)
         self.sscale = StandardScaler()
-        self.cscale = StandardScaler()
         self.spline: MonotoneGeneticSpline | None = None
         self.inner_fits_used = 0
 
@@ -212,39 +250,37 @@ class FrozenMoEVariant:
 
     def fit(self, S: np.ndarray, C: np.ndarray, y: np.ndarray) -> "FrozenMoEVariant":
         s = self.sscale.fit_transform(S)
-        c = self.cscale.fit_transform(C)
         moe_kw = self._moe_kwargs()
-        self.model = MoEPRS(**moe_kw).fit(s, c, y)
+        self.model = MoEPRS(**moe_kw).fit(s, C, y)
 
         if self.config["link"] == "monotone_spline":
             # Inner 2-fold cross-fitting on the fitting fold only so spline
-            # calibration never uses the labels of scored individuals or suffers
-            # in-sample MoE overfitting.
+            # calibration never uses the labels of scored individuals.
             inner_kf = KFold(n_splits=2, shuffle=True, random_state=self.inner_seed)
             z_inner = np.empty(len(y), dtype=np.float64)
             for itr, iva in inner_kf.split(y):
                 self.inner_fits_used += 1
                 s_sc = StandardScaler()
-                c_sc = StandardScaler()
                 s_itr = s_sc.fit_transform(S[itr])
-                c_itr = c_sc.fit_transform(C[itr])
-                m_in = MoEPRS(**moe_kw).fit(s_itr, c_itr, y[itr])
+                m_in = MoEPRS(**moe_kw).fit(s_itr, C[itr], y[itr])
                 s_iva = s_sc.transform(S[iva])
-                c_iva = c_sc.transform(C[iva])
                 z_inner[iva] = (
-                    m_in.mixing(c_iva) * m_in._expert_basis(s_iva) * m_in.gamma
+                    m_in.mixing(C[iva]) * m_in._expert_basis(s_iva) * m_in.gamma
                 ).sum(axis=1)
-            self.spline = MonotoneGeneticSpline().fit(z_inner, c, y)
+            z_full_train = (
+                self.model.mixing(C) * self.model._expert_basis(s) * self.model.gamma
+            ).sum(axis=1)
+            self.spline = MonotoneGeneticSpline().fit(
+                z_inner, C, y, z_full_train=z_full_train
+            )
         return self
 
     def mixing(self, C: np.ndarray) -> np.ndarray:
-        c = self.cscale.transform(C)
-        return self.model.mixing(c)
+        return self.model.mixing(C)
 
     def raw_genetic(self, S: np.ndarray, C: np.ndarray) -> np.ndarray:
         s = self.sscale.transform(S)
-        c = self.cscale.transform(C)
-        return (self.model.mixing(c) * self.model._expert_basis(s) * self.model.gamma).sum(axis=1)
+        return (self.model.mixing(C) * self.model._expert_basis(s) * self.model.gamma).sum(axis=1)
 
     def genetic(self, S: np.ndarray, C: np.ndarray) -> np.ndarray:
         z = self.raw_genetic(S, C)
@@ -254,11 +290,10 @@ class FrozenMoEVariant:
 
     def predict(self, S: np.ndarray, C: np.ndarray) -> np.ndarray:
         s = self.sscale.transform(S)
-        c = self.cscale.transform(C)
         if self.spline is not None:
-            z = (self.model.mixing(c) * self.model._expert_basis(s) * self.model.gamma).sum(axis=1)
-            return self.spline.predict(z, c)
-        return self.model.predict(s, c)
+            z = (self.model.mixing(C) * self.model._expert_basis(s) * self.model.gamma).sum(axis=1)
+            return self.spline.predict(z, C)
+        return self.model.predict(s, C)
 
 
 def _compute_diagnostics(
@@ -301,10 +336,9 @@ def _compute_diagnostics(
     ss2 = float(np.sum((residual - X2 @ np.linalg.lstsq(X2, residual, rcond=None)[0]) ** 2))
     quad_curv_r2 = max(0.0, (ss1 - ss2) / ss_tot)
 
-    # 3. Ancestry-region (PC1 tercile) OOF diagnostics
+    # 3. Ancestry-region OOF diagnostics (EUR-distance terciles in PC1-PC2: [most_EUR, mid_EUR, least_EUR])
     pc1 = C[:, 2]
-    q1, q2 = np.quantile(pc1, [1.0 / 3.0, 2.0 / 3.0])
-    masks = [pc1 <= q1, (pc1 > q1) & (pc1 <= q2), pc1 > q2]
+    masks = eur_distance_tercile_masks(C, C)
     tercile_r2 = [round(float(incremental_r2(y[m], pred[m], C[m])), 5) for m in masks]
     tercile_mse = [round(float(np.mean((y[m] - pred[m]) ** 2)), 5) for m in masks]
 
@@ -334,8 +368,8 @@ def _compute_diagnostics(
         "residual_genetic_sq_corr": round(resid_z2_corr, 4),
         "residual_genetic_cube_corr": round(resid_z3_corr, 4),
         "genetic_quadratic_curvature_r2": round(quad_curv_r2, 5),
-        "oof_r2_pc1_terciles": tercile_r2,
-        "oof_mse_pc1_terciles": tercile_mse,
+        "oof_r2_eur_dist_terciles": tercile_r2,
+        "oof_mse_eur_dist_terciles": tercile_mse,
         "gate_mean_entropy": round(gate_entropy, 4),
         "gate_max_weight_mean": round(gate_max_mean, 4),
     }
@@ -541,15 +575,13 @@ class Stage3CVEvaluator:
             ):
                 raise ValueError(f"Confirmation sanity check failed for {key}")
 
-            pc1 = C_va[:, 2]
-            q1, q2 = np.quantile(pc1, [1.0 / 3.0, 2.0 / 3.0])
-            masks = [pc1 <= q1, (pc1 > q1) & (pc1 <= q2), pc1 > q2]
+            masks = eur_distance_tercile_masks(C_tr, C_va)
             cal_slope = float(np.polyfit(pv, y_va, 1)[0]) if float(np.std(pv)) > 1e-12 else float("nan")
             confirmation[key] = {
                 "validation_mse": float(np.mean((y_va - pv) ** 2)),
                 "validation_incremental_r2": float(incremental_r2(y_va, pv, C_va)),
                 "validation_calibration_slope": cal_slope,
-                "validation_r2_pc1_terciles": [
+                "validation_r2_eur_dist_terciles": [
                     float(incremental_r2(y_va[mk], pv[mk], C_va[mk])) for mk in masks
                 ],
                 "oof_mse": float(self.records[key]["oof_mse"]),

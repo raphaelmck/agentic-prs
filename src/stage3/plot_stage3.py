@@ -193,7 +193,7 @@ def plot_efficiency_and_families(stage3_root: Path, df: pd.DataFrame, out_dir: P
     ax.set_xticklabels([lbl for _, lbl in metrics], fontsize=9)
     ax.set_ylabel("Mean per dataset (± SE, 40 datasets)", fontsize=9.2)
     ax.set_title("(a) Evaluation & Fit Efficiency vs. Wall-Clock Time", fontsize=10.2, fontweight="bold")
-    ax.set_ylim(0, 42)
+    ax.set_ylim(0, 58)
     ax.grid(axis="y", alpha=0.25)
     ax.legend(fontsize=8.5, frameon=True)
 
@@ -257,9 +257,9 @@ def plot_cv_vs_val_and_traces(stage3_root: Path, df: pd.DataFrame, out_dir: Path
     # Panel B: Two representative Qwen agent trajectories (paired OOF MSE gain across eval steps)
     ax = axes[1]
     examples = [
-        ("shared_effects", 2, "Shared effects rep 2 → pc5_l20.01_linear_identity (confirmed)", "#2f855a", "o"),
-        ("nonlinear_link", 9, "Nonlinear link rep 9 → pc10_l20.01_linear_monotone_spline (confirmed)", "#dd6b20", "s"),
-        ("ancestry_dependent", 1, "Ancestry-dep rep 1 → proposed step 5, fell back to Stage 2", "#805ad5", "^"),
+        ("shared_effects", 3, "Shared effects rep 3 → pc5_l20.01_linear_identity (confirmed)", "#2f855a", "o"),
+        ("nonlinear_link", 9, "Nonlinear link rep 9 → pc2_l20.01_linear_monotone_spline (confirmed)", "#dd6b20", "s"),
+        ("ancestry_dependent", 3, "Ancestry-dep rep 3 → retained Stage 2 directly (6 evals)", "#805ad5", "^"),
     ]
     for sc, rep, label, color, marker in examples:
         cv = json.loads((stage3_root / sc / f"rep_{rep}" / "qwen_agent" / "cv_results.json").read_text())

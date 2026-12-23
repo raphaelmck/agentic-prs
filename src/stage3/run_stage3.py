@@ -103,7 +103,7 @@ def _extract_controller_rows(
         sel = base_name if method == "stage2_moe" else cv["selected"]
         prop = base_name if method == "stage2_moe" else cv["proposed"]
         m = cv["confirmation"][sel]
-        t1, t2, t3 = m["validation_r2_pc1_terciles"]
+        t1, t2, t3 = m["validation_r2_eur_dist_terciles"]
         return {
             "scenario": scenario,
             "replicate": int(replicate),
@@ -112,9 +112,9 @@ def _extract_controller_rows(
             "val_incremental_r2": float(m["validation_incremental_r2"]),
             "val_mse": float(m["validation_mse"]),
             "val_calibration_slope": float(m["validation_calibration_slope"]),
-            "val_r2_pc1_t1": float(t1),
-            "val_r2_pc1_t2": float(t2),
-            "val_r2_pc1_t3": float(t3),
+            "val_r2_most_eur": float(t1),
+            "val_r2_mid_eur": float(t2),
+            "val_r2_least_eur": float(t3),
             "oof_incremental_r2": float(m["oof_incremental_r2"]),
             "oof_mse": float(m["oof_mse"]),
             "proposed": prop,
@@ -191,9 +191,9 @@ def _build_summaries(
         "val_incremental_r2",
         "val_mse",
         "val_calibration_slope",
-        "val_r2_pc1_t1",
-        "val_r2_pc1_t2",
-        "val_r2_pc1_t3",
+        "val_r2_most_eur",
+        "val_r2_mid_eur",
+        "val_r2_least_eur",
         "oof_incremental_r2",
         "oof_mse",
         "candidate_evaluations",
@@ -241,9 +241,9 @@ def _build_summaries(
     contrast_metrics = [
         "val_incremental_r2",
         "val_mse",
-        "val_r2_pc1_t1",
-        "val_r2_pc1_t2",
-        "val_r2_pc1_t3",
+        "val_r2_most_eur",
+        "val_r2_mid_eur",
+        "val_r2_least_eur",
     ]
     c_rows: list[dict] = []
     for subset_name, reps in subsets:
@@ -371,6 +371,17 @@ def main() -> None:
             shutil.copy2(q_dir / "stage2_moe_predictions.csv", rep_dir / "stage2_moe_predictions.csv")
             shutil.copy2(q_dir / "selected_predictions.csv", rep_dir / "qwen_agent_predictions.csv")
             shutil.copy2(r_dir / "selected_predictions.csv", rep_dir / "random_search_predictions.csv")
+
+            # Verify exact match with frozen Stage 2 test predictions if outputs/stage2 exists
+            s2_pred_path = Path("outputs/stage2") / sc / f"rep_{r}" / "stage2_moe_predictions.csv"
+            if s2_pred_path.exists():
+                p_s2 = pd.read_csv(s2_pred_path)["prediction"].to_numpy(float)
+                p_s3 = pd.read_csv(rep_dir / "stage2_moe_predictions.csv")["prediction"].to_numpy(float)
+                max_diff = float(np.max(np.abs(p_s3 - p_s2)))
+                if max_diff > 1e-6:
+                    raise ValueError(
+                        f"Stage 3 baseline diverged from frozen Stage 2 on {sc} rep {r}: max_diff={max_diff:.2e}"
+                    )
 
             m_rows, c_rows = _extract_controller_rows(
                 scenario=sc,

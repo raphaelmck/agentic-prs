@@ -1,0 +1,681 @@
+{
+  "controller": "qwen_agent",
+  "scenario": "shared_effects",
+  "replicate": 5,
+  "scores_source": "outputs/stage1/shared_effects/rep_5/target_scores.csv",
+  "model": "qwen3:8b",
+  "model_digest": "500a1f067a9f",
+  "ollama_options": {
+    "think": false,
+    "temperature": 0,
+    "num_predict": 2048
+  },
+  "cv_seed": 0,
+  "budget": 12,
+  "max_turns": 28,
+  "turns_used": 11,
+  "llm_calls": 11,
+  "tool_calls_count": 11,
+  "llm_seconds": 37.231,
+  "wall_clock_seconds": 52.038,
+  "agent_finalized_normally": true,
+  "proposed": {
+    "name": "pc3_l20.01_linear_monotone_spline",
+    "reason": "The model with n_pc=3, linear gate, and monotone spline link has the lowest OOF MSE of 0.131858. It shows a paired MSE gain of 0.00184 over the baseline, with a paired MSE gain z-score of 3.394, indicating a meaningful improvement in performance."
+  },
+  "confirmation_result": {
+    "scenario": "shared_effects",
+    "replicate": 5,
+    "baseline_name": "pc10_l20.01_linear_identity",
+    "proposed": "pc3_l20.01_linear_monotone_spline",
+    "selection_reason": "The model with n_pc=3, linear gate, and monotone spline link has the lowest OOF MSE of 0.131858. It shows a paired MSE gain of 0.00184 over the baseline, with a paired MSE gain z-score of 3.394, indicating a meaningful improvement in performance.",
+    "confirmed_on_validation": true,
+    "selected": "pc3_l20.01_linear_monotone_spline",
+    "fell_back_to_stage2": false,
+    "confirmation_rule": "retain Stage 2 baseline if proposed validation MSE > Stage 2 validation MSE",
+    "confirmation": {
+      "pc10_l20.01_linear_identity": {
+        "validation_mse": 0.12848635615268236,
+        "validation_incremental_r2": 0.07373082119227403,
+        "validation_calibration_slope": 0.963339702314875,
+        "validation_r2_eur_dist_terciles": [
+          0.04419023127541244,
+          0.07986041897883578,
+          0.1009344014084591
+        ],
+        "oof_mse": 0.133698,
+        "oof_incremental_r2": 0.067745
+      },
+      "pc3_l20.01_linear_monotone_spline": {
+        "validation_mse": 0.12639204784647404,
+        "validation_incremental_r2": 0.08541764743682012,
+        "validation_calibration_slope": 0.9841043796251066,
+        "validation_r2_eur_dist_terciles": [
+          0.05924674003762276,
+          0.08379932767266085,
+          0.11245729164454754
+        ],
+        "oof_mse": 0.131858,
+        "oof_incremental_r2": 0.077414
+      }
+    },
+    "search_candidate_evaluations": 8,
+    "search_cache_hits": 1,
+    "search_failed_evaluations": 0,
+    "search_outer_fold_fits": 24,
+    "search_inner_spline_fits": 36,
+    "confirmation_outer_fits": 2,
+    "confirmation_inner_spline_fits": 2,
+    "confirmation_seconds": 1.288,
+    "experiments": [
+      {
+        "name": "pc10_l20.01_linear_identity",
+        "ok": true,
+        "cached": false,
+        "config": {
+          "n_pc": 10,
+          "l2_gate": 0.01,
+          "gate": "linear",
+          "link": "identity"
+        },
+        "reason": "Required frozen Stage 2 baseline",
+        "oof_incremental_r2": 0.067745,
+        "oof_mse": 0.133698,
+        "paired_mse_gain": 0.0,
+        "conditional_gain_se": 0.0,
+        "paired_mse_gain_z": 0.0,
+        "oof_calibration_slope": 0.971,
+        "residual_pc1_correlation": -0.0024,
+        "max_prs_x_pc_resid_corr": -0.0336,
+        "max_prs_x_pc_pair": "EUR_viprsxPC3",
+        "max_prs_x_pc2_resid_corr": -0.058,
+        "max_prs_x_pc2_pair": "AFR_viprsxPC1^2",
+        "residual_genetic_sq_corr": 0.0179,
+        "residual_genetic_cube_corr": -0.0152,
+        "genetic_quadratic_curvature_r2": 0.00031,
+        "oof_r2_eur_dist_terciles": [
+          0.08274,
+          0.06705,
+          0.056
+        ],
+        "oof_mse_eur_dist_terciles": [
+          0.12467,
+          0.13077,
+          0.14565
+        ],
+        "gate_mean_entropy": 1.4127,
+        "gate_max_weight_mean": 0.4109,
+        "seconds": 0.891,
+        "candidate_evaluations_used": 1,
+        "evaluations_remaining": 11,
+        "outer_fold_fits_total": 3,
+        "inner_spline_fits_added": 0,
+        "inner_spline_fits_total": 0
+      },
+      {
+        "name": "pc5_l20.01_linear_power",
+        "ok": true,
+        "cached": false,
+        "config": {
+          "n_pc": 5,
+          "l2_gate": 0.01,
+          "gate": "linear",
+          "link": "power"
+        },
+        "reason": "Reading: The baseline model uses a linear gate and identity link, which may not capture nonlinear relationships in the genetic mixture score. The residual genetic squared correlation suggests some nonlinearity, which could be addressed by switching the link to 'power'. Reducing n_pc to 5 might simplify the gate and improve generalization. | Hypothesis: Testing a linear gate with a power link and fewer PCs (n_pc=5) to capture potential nonlinearities in the genetic mixture score while reducing model complexity.",
+        "oof_incremental_r2": 0.066825,
+        "oof_mse": 0.133663,
+        "paired_mse_gain": 3.5e-05,
+        "conditional_gain_se": 0.000561,
+        "paired_mse_gain_z": 0.063,
+        "oof_calibration_slope": 1.0062,
+        "residual_pc1_correlation": -0.0003,
+        "max_prs_x_pc_resid_corr": -0.0577,
+        "max_prs_x_pc_pair": "EUR_viprsxPC3",
+        "max_prs_x_pc2_resid_corr": 0.0571,
+        "max_prs_x_pc2_pair": "EUR_viprsxPC3^2",
+        "residual_genetic_sq_corr": 0.0129,
+        "residual_genetic_cube_corr": -0.0113,
+        "genetic_quadratic_curvature_r2": 0.00026,
+        "oof_r2_eur_dist_terciles": [
+          0.08309,
+          0.06677,
+          0.05309
+        ],
+        "oof_mse_eur_dist_terciles": [
+          0.12452,
+          0.13066,
+          0.1458
+        ],
+        "gate_mean_entropy": 1.4644,
+        "gate_max_weight_mean": 0.3832,
+        "seconds": 0.892,
+        "candidate_evaluations_used": 2,
+        "evaluations_remaining": 10,
+        "outer_fold_fits_total": 6,
+        "inner_spline_fits_added": 0,
+        "inner_spline_fits_total": 0
+      },
+      {
+        "name": "pc5_l20.01_linear_monotone_spline",
+        "ok": true,
+        "cached": false,
+        "config": {
+          "n_pc": 5,
+          "l2_gate": 0.01,
+          "gate": "linear",
+          "link": "monotone_spline"
+        },
+        "reason": "Reading: The previous attempt with a power link and n_pc=5 slightly reduced MSE but showed similar residual nonlinearity. A monotone spline link could better model structured nonlinearity in the genetic mixture score, especially given the residual genetic squared correlation and curvature. | Hypothesis: Testing a linear gate with a monotone spline link and fewer PCs (n_pc=5) to better capture nonlinear patterns in the genetic mixture score, leveraging the spline's flexibility for structured residual signal.",
+        "oof_incremental_r2": 0.077224,
+        "oof_mse": 0.131884,
+        "paired_mse_gain": 0.001814,
+        "conditional_gain_se": 0.000456,
+        "paired_mse_gain_z": 3.977,
+        "oof_calibration_slope": 0.9814,
+        "residual_pc1_correlation": -0.0,
+        "max_prs_x_pc_resid_corr": -0.0357,
+        "max_prs_x_pc_pair": "AFR_viprsxPC2",
+        "max_prs_x_pc2_resid_corr": -0.0605,
+        "max_prs_x_pc2_pair": "AFR_viprsxPC1^2",
+        "residual_genetic_sq_corr": 0.0167,
+        "residual_genetic_cube_corr": -0.0099,
+        "genetic_quadratic_curvature_r2": 0.00028,
+        "oof_r2_eur_dist_terciles": [
+          0.0949,
+          0.07707,
+          0.06326
+        ],
+        "oof_mse_eur_dist_terciles": [
+          0.12251,
+          0.12908,
+          0.14407
+        ],
+        "gate_mean_entropy": 1.457,
+        "gate_max_weight_mean": 0.386,
+        "seconds": 1.942,
+        "candidate_evaluations_used": 3,
+        "evaluations_remaining": 9,
+        "outer_fold_fits_total": 9,
+        "inner_spline_fits_added": 6,
+        "inner_spline_fits_total": 6
+      },
+      {
+        "name": "pc5_l20.01_quadratic_monotone_spline",
+        "ok": true,
+        "cached": false,
+        "config": {
+          "n_pc": 5,
+          "l2_gate": 0.01,
+          "gate": "quadratic",
+          "link": "monotone_spline"
+        },
+        "reason": "Reading: The monotone spline link with a linear gate and n_pc=5 showed improved MSE and residual nonlinearity. A quadratic gate could better model nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=5 to capture nonlinear interactions between genetic PCs, which may improve the model's ability to handle structured residual signal in the genetic mixture score.",
+        "oof_incremental_r2": 0.074999,
+        "oof_mse": 0.132268,
+        "paired_mse_gain": 0.00143,
+        "conditional_gain_se": 0.000587,
+        "paired_mse_gain_z": 2.437,
+        "oof_calibration_slope": 0.9843,
+        "residual_pc1_correlation": -0.0026,
+        "max_prs_x_pc_resid_corr": -0.0339,
+        "max_prs_x_pc_pair": "AFR_viprsxPC2",
+        "max_prs_x_pc2_resid_corr": -0.0494,
+        "max_prs_x_pc2_pair": "AFR_viprsxPC1^2",
+        "residual_genetic_sq_corr": 0.0062,
+        "residual_genetic_cube_corr": -0.0135,
+        "genetic_quadratic_curvature_r2": 4e-05,
+        "oof_r2_eur_dist_terciles": [
+          0.08993,
+          0.07734,
+          0.06251
+        ],
+        "oof_mse_eur_dist_terciles": [
+          0.12341,
+          0.12909,
+          0.1443
+        ],
+        "gate_mean_entropy": 1.4127,
+        "gate_max_weight_mean": 0.4002,
+        "seconds": 2.004,
+        "candidate_evaluations_used": 4,
+        "evaluations_remaining": 8,
+        "outer_fold_fits_total": 12,
+        "inner_spline_fits_added": 6,
+        "inner_spline_fits_total": 12
+      },
+      {
+        "name": "pc3_l20.01_linear_monotone_spline",
+        "ok": true,
+        "cached": false,
+        "config": {
+          "n_pc": 3,
+          "l2_gate": 0.01,
+          "gate": "linear",
+          "link": "monotone_spline"
+        },
+        "reason": "Reading: The model with n_pc=5 and monotone spline link showed improved performance. Reducing n_pc to 3 may simplify the gate and improve generalization, especially if the most informative PCs are captured in the lower-dimensional space. | Hypothesis: Testing a linear gate with a monotone spline link and n_pc=3 to reduce model complexity and potentially improve generalization by focusing on the most informative genetic PCs.",
+        "oof_incremental_r2": 0.077414,
+        "oof_mse": 0.131858,
+        "paired_mse_gain": 0.00184,
+        "conditional_gain_se": 0.000542,
+        "paired_mse_gain_z": 3.394,
+        "oof_calibration_slope": 0.9778,
+        "residual_pc1_correlation": -0.0013,
+        "max_prs_x_pc_resid_corr": -0.0511,
+        "max_prs_x_pc_pair": "EAS_viprsxPC4",
+        "max_prs_x_pc2_resid_corr": -0.0576,
+        "max_prs_x_pc2_pair": "AFR_viprsxPC1^2",
+        "residual_genetic_sq_corr": 0.0143,
+        "residual_genetic_cube_corr": -0.0145,
+        "genetic_quadratic_curvature_r2": 0.0002,
+        "oof_r2_eur_dist_terciles": [
+          0.09824,
+          0.07526,
+          0.06243
+        ],
+        "oof_mse_eur_dist_terciles": [
+          0.12191,
+          0.12946,
+          0.1442
+        ],
+        "gate_mean_entropy": 1.4703,
+        "gate_max_weight_mean": 0.3847,
+        "seconds": 1.939,
+        "candidate_evaluations_used": 5,
+        "evaluations_remaining": 7,
+        "outer_fold_fits_total": 15,
+        "inner_spline_fits_added": 6,
+        "inner_spline_fits_total": 18
+      },
+      {
+        "name": "pc2_l20.01_linear_monotone_spline",
+        "ok": true,
+        "cached": false,
+        "config": {
+          "n_pc": 2,
+          "l2_gate": 0.01,
+          "gate": "linear",
+          "link": "monotone_spline"
+        },
+        "reason": "Reading: The model with n_pc=3 and monotone spline link showed strong performance. Reducing n_pc to 2 may simplify the gate further and improve generalization, especially if the most informative PCs are captured in this lower-dimensional space. | Hypothesis: Testing a linear gate with a monotone spline link and n_pc=2 to further reduce model complexity and focus on the most significant genetic PCs, potentially improving generalization and reducing overfitting.",
+        "oof_incremental_r2": 0.074584,
+        "oof_mse": 0.132359,
+        "paired_mse_gain": 0.001339,
+        "conditional_gain_se": 0.000596,
+        "paired_mse_gain_z": 2.248,
+        "oof_calibration_slope": 0.9779,
+        "residual_pc1_correlation": -0.0016,
+        "max_prs_x_pc_resid_corr": -0.0553,
+        "max_prs_x_pc_pair": "EAS_viprsxPC4",
+        "max_prs_x_pc2_resid_corr": -0.0568,
+        "max_prs_x_pc2_pair": "AFR_viprsxPC1^2",
+        "residual_genetic_sq_corr": 0.0134,
+        "residual_genetic_cube_corr": -0.0203,
+        "genetic_quadratic_curvature_r2": 0.00018,
+        "oof_r2_eur_dist_terciles": [
+          0.09337,
+          0.07627,
+          0.05857
+        ],
+        "oof_mse_eur_dist_terciles": [
+          0.12271,
+          0.12927,
+          0.14509
+        ],
+        "gate_mean_entropy": 1.4984,
+        "gate_max_weight_mean": 0.3656,
+        "seconds": 1.925,
+        "candidate_evaluations_used": 6,
+        "evaluations_remaining": 6,
+        "outer_fold_fits_total": 18,
+        "inner_spline_fits_added": 6,
+        "inner_spline_fits_total": 24
+      },
+      {
+        "name": "pc3_l20.01_quadratic_monotone_spline",
+        "ok": true,
+        "cached": false,
+        "config": {
+          "n_pc": 3,
+          "l2_gate": 0.01,
+          "gate": "quadratic",
+          "link": "monotone_spline"
+        },
+        "reason": "Reading: The model with n_pc=3 and monotone spline link showed strong performance. A quadratic gate could better model nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal while maintaining simplicity. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=3 to capture nonlinear interactions between genetic PCs while reducing model complexity, potentially improving the model's fit for structured residual signal.",
+        "oof_incremental_r2": 0.076697,
+        "oof_mse": 0.131982,
+        "paired_mse_gain": 0.001717,
+        "conditional_gain_se": 0.000622,
+        "paired_mse_gain_z": 2.758,
+        "oof_calibration_slope": 0.9803,
+        "residual_pc1_correlation": -0.0034,
+        "max_prs_x_pc_resid_corr": -0.0558,
+        "max_prs_x_pc_pair": "EAS_viprsxPC4",
+        "max_prs_x_pc2_resid_corr": -0.0523,
+        "max_prs_x_pc2_pair": "AFR_viprsxPC1^2",
+        "residual_genetic_sq_corr": 0.0129,
+        "residual_genetic_cube_corr": -0.0223,
+        "genetic_quadratic_curvature_r2": 0.00017,
+        "oof_r2_eur_dist_terciles": [
+          0.09748,
+          0.0758,
+          0.06175
+        ],
+        "oof_mse_eur_dist_terciles": [
+          0.12212,
+          0.12937,
+          0.14446
+        ],
+        "gate_mean_entropy": 1.4405,
+        "gate_max_weight_mean": 0.3821,
+        "seconds": 1.945,
+        "candidate_evaluations_used": 7,
+        "evaluations_remaining": 5,
+        "outer_fold_fits_total": 21,
+        "inner_spline_fits_added": 6,
+        "inner_spline_fits_total": 30
+      },
+      {
+        "name": "pc2_l20.01_quadratic_monotone_spline",
+        "ok": true,
+        "cached": false,
+        "config": {
+          "n_pc": 2,
+          "l2_gate": 0.01,
+          "gate": "quadratic",
+          "link": "monotone_spline"
+        },
+        "reason": "Reading: The model with n_pc=3 and quadratic gate showed improved performance. Reducing n_pc to 2 may simplify the gate further and improve generalization, especially if the most informative PCs are captured in this lower-dimensional space. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=2 to further reduce model complexity while capturing nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal.",
+        "oof_incremental_r2": 0.074098,
+        "oof_mse": 0.132432,
+        "paired_mse_gain": 0.001267,
+        "conditional_gain_se": 0.00063,
+        "paired_mse_gain_z": 2.01,
+        "oof_calibration_slope": 0.9815,
+        "residual_pc1_correlation": -0.0028,
+        "max_prs_x_pc_resid_corr": -0.0579,
+        "max_prs_x_pc_pair": "EAS_viprsxPC4",
+        "max_prs_x_pc2_resid_corr": -0.0513,
+        "max_prs_x_pc2_pair": "AFR_viprsxPC1^2",
+        "residual_genetic_sq_corr": 0.0061,
+        "residual_genetic_cube_corr": -0.0214,
+        "genetic_quadratic_curvature_r2": 4e-05,
+        "oof_r2_eur_dist_terciles": [
+          0.0933,
+          0.07943,
+          0.05609
+        ],
+        "oof_mse_eur_dist_terciles": [
+          0.12278,
+          0.12875,
+          0.14577
+        ],
+        "gate_mean_entropy": 1.4887,
+        "gate_max_weight_mean": 0.3579,
+        "seconds": 1.967,
+        "candidate_evaluations_used": 8,
+        "evaluations_remaining": 4,
+        "outer_fold_fits_total": 24,
+        "inner_spline_fits_added": 6,
+        "inner_spline_fits_total": 36
+      }
+    ]
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an autonomous statistical-genetics ML agent refining a fixed-expert MoEPRS model using 3-fold training cross-validation.\n\nMODEL CONSTRAINTS (strictly enforced by Python tools):\n- Source PRS weights are fixed (five ancestry-specific VIPRS experts).\n- The softmax gate reads genetic PCs only (or quadratic/radial transforms of PCs); weights are nonnegative and sum to 1.\n- Age and sex enter only as global linear additive covariates.\n- Any nonlinear link acts only on the genetic mixture score before adding global covariates.\n\nPERMITTED CONFIGURATION SPACE (96 total):\n- n_pc: [2, 3, 5, 10] (number of genetic PCs in the gate)\n- l2_gate: [0.001, 0.01, 0.1, 1.0] (L2 regularization on gate weights)\n- gate: ['linear', 'quadratic'] ('linear' PCs or regularized 'quadratic' PC + radial basis)\n- link: ['identity', 'power', 'monotone_spline'] ('identity' linear experts, 'power' odd signed-power expert basis, or regularized aggregate 'monotone_spline' on the genetic mixture score)\n\nBUDGET AND EVALUATION PROTOCOL:\n- Total budget is 12 candidate evaluations INCLUDING the Stage 2 baseline (pc10_l20.01_linear_identity).\n- Duplicate configurations are cached (0 budget cost). Invalid arguments return an error.\n- Metrics come from 3-fold training cross-validation (OOF = out-of-fold). You have NO access to validation or test labels.\n- After you call select_variant, Python runs ONE single validation confirmation check outside your budget (retaining Stage 2 if validation MSE is worse).\n\nDIAGNOSTICS GUIDE (interpret evidence freely \u2014 do NOT follow a fixed checklist):\n- Primary CV metric: lower oof_mse (equivalently positive paired_mse_gain vs Stage 2).\n- Uncertainty: conditional_gain_se and paired_mse_gain_z are descriptive only (conditional on fixed fits, NOT corrected for fold overlap or adaptive selection). NEVER write \"statistically significant\" or \"statistically meaningful\" for any CV gain.\n- Reference noise scale on n=2,000 training individuals: pure random correlations have typical magnitude ~ 1/sqrt(2000) \u2248 0.022. Correlations near \u00b10.02 or smaller are consistent with sampling noise; larger magnitudes point to structured residual signal.\n- Gate diagnostics: plain residual_pc1_correlation alone does NOT prove a gate defect. Prefer targeted PRS-by-PC interactions (max_prs_x_pc_resid_corr, max_prs_x_pc2_resid_corr), gate_mean_entropy, and oof_r2_eur_dist_terciles ([most_EUR, mid_EUR, least_EUR]) when deciding whether to adjust n_pc, l2_gate, or gate='quadratic'.\n- Link diagnostics: residual_genetic_sq_corr, residual_genetic_cube_corr, and genetic_quadratic_curvature_r2 measure residual nonlinearity against the genetic mixture score and indicate whether link='monotone_spline' or link='power' is worth testing.\n\nHOW TO EXPERIMENT AND FINALIZE:\n- In every evaluate_variant call, fill BOTH prior_reading (your interpretation of the latest diagnostics/result) and hypothesis (what this specific next configuration tests and why it responds to the evidence).\n- Choose each next configuration based on what the diagnostics and prior outcomes actually show\u2014adapt your search direction rather than repeating failed directions or following a fixed template across datasets.\n- You may stop early once evidence plateaus or use up to 12 evaluations.\n- Before calling select_variant, call get_history so you inspect the exact ranked table.\n- Selection rule (strictly symmetric with the comparison controller and validated by Python): propose the evaluated candidate with the lowest 3-fold OOF MSE (retaining Stage 2 baseline pc10_l20.01_linear_identity whenever no evaluated candidate has lower OOF MSE).\n"
+    },
+    {
+      "role": "user",
+      "content": "The required frozen Stage 2 baseline has been evaluated on 3-fold training CV. Inspect its diagnostics and decide which permitted MoEPRS refinements to test (or whether to retain the baseline). Never guess metrics; use tools.\n\nBaseline diagnostics:\n{\n  \"name\": \"pc10_l20.01_linear_identity\",\n  \"ok\": true,\n  \"cached\": false,\n  \"config\": {\n    \"n_pc\": 10,\n    \"l2_gate\": 0.01,\n    \"gate\": \"linear\",\n    \"link\": \"identity\"\n  },\n  \"reason\": \"Required frozen Stage 2 baseline\",\n  \"oof_incremental_r2\": 0.067745,\n  \"oof_mse\": 0.133698,\n  \"paired_mse_gain\": 0.0,\n  \"conditional_gain_se\": 0.0,\n  \"paired_mse_gain_z\": 0.0,\n  \"oof_calibration_slope\": 0.971,\n  \"residual_pc1_correlation\": -0.0024,\n  \"max_prs_x_pc_resid_corr\": -0.0336,\n  \"max_prs_x_pc_pair\": \"EUR_viprsxPC3\",\n  \"max_prs_x_pc2_resid_corr\": -0.058,\n  \"max_prs_x_pc2_pair\": \"AFR_viprsxPC1^2\",\n  \"residual_genetic_sq_corr\": 0.0179,\n  \"residual_genetic_cube_corr\": -0.0152,\n  \"genetic_quadratic_curvature_r2\": 0.00031,\n  \"oof_r2_eur_dist_terciles\": [\n    0.08274,\n    0.06705,\n    0.056\n  ],\n  \"oof_mse_eur_dist_terciles\": [\n    0.12467,\n    0.13077,\n    0.14565\n  ],\n  \"gate_mean_entropy\": 1.4127,\n  \"gate_max_weight_mean\": 0.4109,\n  \"seconds\": 0.891,\n  \"candidate_evaluations_used\": 1,\n  \"evaluations_remaining\": 11,\n  \"outer_fold_fits_total\": 3,\n  \"inner_spline_fits_added\": 0,\n  \"inner_spline_fits_total\": 0\n}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "get_history",
+            "arguments": {}
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "get_history",
+      "content": "{\"baseline_name\": \"pc10_l20.01_linear_identity\", \"evaluated_count\": 1, \"remaining_budget\": 11, \"cache_hits\": 0, \"failed_count\": 0, \"ranked_by_oof_mse\": [{\"name\": \"pc10_l20.01_linear_identity\", \"config\": {\"n_pc\": 10, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"identity\"}, \"oof_mse\": 0.133698, \"oof_incremental_r2\": 0.067745, \"paired_mse_gain\": 0.0, \"conditional_gain_se\": 0.0, \"paired_mse_gain_z\": 0.0, \"max_prs_x_pc_resid_corr\": -0.0336, \"max_prs_x_pc2_resid_corr\": -0.058, \"residual_genetic_sq_corr\": 0.0179, \"reason\": \"Required frozen Stage 2 baseline\"}], \"failed\": []}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "evaluate_variant",
+            "arguments": {
+              "prior_reading": "The baseline model uses a linear gate and identity link, which may not capture nonlinear relationships in the genetic mixture score. The residual genetic squared correlation suggests some nonlinearity, which could be addressed by switching the link to 'power'. Reducing n_pc to 5 might simplify the gate and improve generalization.",
+              "hypothesis": "Testing a linear gate with a power link and fewer PCs (n_pc=5) to capture potential nonlinearities in the genetic mixture score while reducing model complexity.",
+              "n_pc": 5,
+              "l2_gate": 0.01,
+              "gate": "linear",
+              "link": "power"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "evaluate_variant",
+      "content": "{\"name\": \"pc5_l20.01_linear_power\", \"cached\": false, \"config\": {\"n_pc\": 5, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"power\"}, \"oof_mse\": 0.133663, \"oof_incremental_r2\": 0.066825, \"paired_mse_gain\": 3.5e-05, \"conditional_gain_se\": 0.000561, \"paired_mse_gain_z\": 0.063, \"max_prs_x_pc_resid_corr\": -0.0577, \"max_prs_x_pc2_resid_corr\": 0.0571, \"residual_genetic_sq_corr\": 0.0129, \"genetic_quadratic_curvature_r2\": 0.00026, \"best_so_far\": {\"name\": \"pc5_l20.01_linear_power\", \"oof_mse\": 0.133663, \"paired_mse_gain\": 3.5e-05}, \"evaluations_remaining\": 10}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "evaluate_variant",
+            "arguments": {
+              "gate": "linear",
+              "hypothesis": "Testing a linear gate with a monotone spline link and fewer PCs (n_pc=5) to better capture nonlinear patterns in the genetic mixture score, leveraging the spline's flexibility for structured residual signal.",
+              "l2_gate": 0.01,
+              "link": "monotone_spline",
+              "n_pc": 5,
+              "prior_reading": "The previous attempt with a power link and n_pc=5 slightly reduced MSE but showed similar residual nonlinearity. A monotone spline link could better model structured nonlinearity in the genetic mixture score, especially given the residual genetic squared correlation and curvature."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "evaluate_variant",
+      "content": "{\"name\": \"pc5_l20.01_linear_monotone_spline\", \"cached\": false, \"config\": {\"n_pc\": 5, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.131884, \"oof_incremental_r2\": 0.077224, \"paired_mse_gain\": 0.001814, \"conditional_gain_se\": 0.000456, \"paired_mse_gain_z\": 3.977, \"max_prs_x_pc_resid_corr\": -0.0357, \"max_prs_x_pc2_resid_corr\": -0.0605, \"residual_genetic_sq_corr\": 0.0167, \"genetic_quadratic_curvature_r2\": 0.00028, \"best_so_far\": {\"name\": \"pc5_l20.01_linear_monotone_spline\", \"oof_mse\": 0.131884, \"paired_mse_gain\": 0.001814}, \"evaluations_remaining\": 9}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "evaluate_variant",
+            "arguments": {
+              "gate": "quadratic",
+              "hypothesis": "Testing a quadratic gate with a monotone spline link and n_pc=5 to capture nonlinear interactions between genetic PCs, which may improve the model's ability to handle structured residual signal in the genetic mixture score.",
+              "l2_gate": 0.01,
+              "link": "monotone_spline",
+              "n_pc": 5,
+              "prior_reading": "The monotone spline link with a linear gate and n_pc=5 showed improved MSE and residual nonlinearity. A quadratic gate could better model nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "evaluate_variant",
+      "content": "{\"name\": \"pc5_l20.01_quadratic_monotone_spline\", \"cached\": false, \"config\": {\"n_pc\": 5, \"l2_gate\": 0.01, \"gate\": \"quadratic\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.132268, \"oof_incremental_r2\": 0.074999, \"paired_mse_gain\": 0.00143, \"conditional_gain_se\": 0.000587, \"paired_mse_gain_z\": 2.437, \"max_prs_x_pc_resid_corr\": -0.0339, \"max_prs_x_pc2_resid_corr\": -0.0494, \"residual_genetic_sq_corr\": 0.0062, \"genetic_quadratic_curvature_r2\": 4e-05, \"best_so_far\": {\"name\": \"pc5_l20.01_linear_monotone_spline\", \"oof_mse\": 0.131884, \"paired_mse_gain\": 0.001814}, \"evaluations_remaining\": 8}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "evaluate_variant",
+            "arguments": {
+              "n_pc": 3,
+              "prior_reading": "The model with n_pc=5 and monotone spline link showed improved performance. Reducing n_pc to 3 may simplify the gate and improve generalization, especially if the most informative PCs are captured in the lower-dimensional space.",
+              "gate": "linear",
+              "hypothesis": "Testing a linear gate with a monotone spline link and n_pc=3 to reduce model complexity and potentially improve generalization by focusing on the most informative genetic PCs.",
+              "l2_gate": 0.01,
+              "link": "monotone_spline"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "evaluate_variant",
+      "content": "{\"name\": \"pc3_l20.01_linear_monotone_spline\", \"cached\": false, \"config\": {\"n_pc\": 3, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.131858, \"oof_incremental_r2\": 0.077414, \"paired_mse_gain\": 0.00184, \"conditional_gain_se\": 0.000542, \"paired_mse_gain_z\": 3.394, \"max_prs_x_pc_resid_corr\": -0.0511, \"max_prs_x_pc2_resid_corr\": -0.0576, \"residual_genetic_sq_corr\": 0.0143, \"genetic_quadratic_curvature_r2\": 0.0002, \"best_so_far\": {\"name\": \"pc3_l20.01_linear_monotone_spline\", \"oof_mse\": 0.131858, \"paired_mse_gain\": 0.00184}, \"evaluations_remaining\": 7}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "evaluate_variant",
+            "arguments": {
+              "gate": "linear",
+              "hypothesis": "Testing a linear gate with a monotone spline link and n_pc=2 to further reduce model complexity and focus on the most significant genetic PCs, potentially improving generalization and reducing overfitting.",
+              "l2_gate": 0.01,
+              "link": "monotone_spline",
+              "n_pc": 2,
+              "prior_reading": "The model with n_pc=3 and monotone spline link showed strong performance. Reducing n_pc to 2 may simplify the gate further and improve generalization, especially if the most informative PCs are captured in this lower-dimensional space."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "evaluate_variant",
+      "content": "{\"name\": \"pc2_l20.01_linear_monotone_spline\", \"cached\": false, \"config\": {\"n_pc\": 2, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.132359, \"oof_incremental_r2\": 0.074584, \"paired_mse_gain\": 0.001339, \"conditional_gain_se\": 0.000596, \"paired_mse_gain_z\": 2.248, \"max_prs_x_pc_resid_corr\": -0.0553, \"max_prs_x_pc2_resid_corr\": -0.0568, \"residual_genetic_sq_corr\": 0.0134, \"genetic_quadratic_curvature_r2\": 0.00018, \"best_so_far\": {\"name\": \"pc3_l20.01_linear_monotone_spline\", \"oof_mse\": 0.131858, \"paired_mse_gain\": 0.00184}, \"evaluations_remaining\": 6}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "evaluate_variant",
+            "arguments": {
+              "prior_reading": "The model with n_pc=3 and monotone spline link showed strong performance. A quadratic gate could better model nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal.",
+              "gate": "quadratic",
+              "hypothesis": "Testing a quadratic gate with a monotone spline link and n_pc=5 to capture nonlinear interactions between genetic PCs, which may improve the model's ability to handle structured residual signal in the genetic mixture score.",
+              "l2_gate": 0.01,
+              "link": "monotone_spline",
+              "n_pc": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "evaluate_variant",
+      "content": "{\"name\": \"pc5_l20.01_quadratic_monotone_spline\", \"cached\": true, \"config\": {\"n_pc\": 5, \"l2_gate\": 0.01, \"gate\": \"quadratic\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.132268, \"oof_incremental_r2\": 0.074999, \"paired_mse_gain\": 0.00143, \"conditional_gain_se\": 0.000587, \"paired_mse_gain_z\": 2.437, \"max_prs_x_pc_resid_corr\": -0.0339, \"max_prs_x_pc2_resid_corr\": -0.0494, \"residual_genetic_sq_corr\": 0.0062, \"genetic_quadratic_curvature_r2\": 4e-05, \"best_so_far\": {\"name\": \"pc3_l20.01_linear_monotone_spline\", \"oof_mse\": 0.131858, \"paired_mse_gain\": 0.00184}, \"evaluations_remaining\": 6}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "evaluate_variant",
+            "arguments": {
+              "gate": "quadratic",
+              "hypothesis": "Testing a quadratic gate with a monotone spline link and n_pc=3 to capture nonlinear interactions between genetic PCs while reducing model complexity, potentially improving the model's fit for structured residual signal.",
+              "l2_gate": 0.01,
+              "link": "monotone_spline",
+              "n_pc": 3,
+              "prior_reading": "The model with n_pc=3 and monotone spline link showed strong performance. A quadratic gate could better model nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal while maintaining simplicity."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "evaluate_variant",
+      "content": "{\"name\": \"pc3_l20.01_quadratic_monotone_spline\", \"cached\": false, \"config\": {\"n_pc\": 3, \"l2_gate\": 0.01, \"gate\": \"quadratic\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.131982, \"oof_incremental_r2\": 0.076697, \"paired_mse_gain\": 0.001717, \"conditional_gain_se\": 0.000622, \"paired_mse_gain_z\": 2.758, \"max_prs_x_pc_resid_corr\": -0.0558, \"max_prs_x_pc2_resid_corr\": -0.0523, \"residual_genetic_sq_corr\": 0.0129, \"genetic_quadratic_curvature_r2\": 0.00017, \"best_so_far\": {\"name\": \"pc3_l20.01_linear_monotone_spline\", \"oof_mse\": 0.131858, \"paired_mse_gain\": 0.00184}, \"evaluations_remaining\": 5}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "evaluate_variant",
+            "arguments": {
+              "prior_reading": "The model with n_pc=3 and quadratic gate showed improved performance. Reducing n_pc to 2 may simplify the gate further and improve generalization, especially if the most informative PCs are captured in this lower-dimensional space.",
+              "gate": "quadratic",
+              "hypothesis": "Testing a quadratic gate with a monotone spline link and n_pc=2 to further reduce model complexity while capturing nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal.",
+              "l2_gate": 0.01,
+              "link": "monotone_spline",
+              "n_pc": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "evaluate_variant",
+      "content": "{\"name\": \"pc2_l20.01_quadratic_monotone_spline\", \"cached\": false, \"config\": {\"n_pc\": 2, \"l2_gate\": 0.01, \"gate\": \"quadratic\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.132432, \"oof_incremental_r2\": 0.074098, \"paired_mse_gain\": 0.001267, \"conditional_gain_se\": 0.00063, \"paired_mse_gain_z\": 2.01, \"max_prs_x_pc_resid_corr\": -0.0579, \"max_prs_x_pc2_resid_corr\": -0.0513, \"residual_genetic_sq_corr\": 0.0061, \"genetic_quadratic_curvature_r2\": 4e-05, \"best_so_far\": {\"name\": \"pc3_l20.01_linear_monotone_spline\", \"oof_mse\": 0.131858, \"paired_mse_gain\": 0.00184}, \"evaluations_remaining\": 4}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "get_history",
+            "arguments": {}
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "get_history",
+      "content": "{\"baseline_name\": \"pc10_l20.01_linear_identity\", \"evaluated_count\": 8, \"remaining_budget\": 4, \"cache_hits\": 1, \"failed_count\": 0, \"ranked_by_oof_mse\": [{\"name\": \"pc3_l20.01_linear_monotone_spline\", \"config\": {\"n_pc\": 3, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.131858, \"oof_incremental_r2\": 0.077414, \"paired_mse_gain\": 0.00184, \"conditional_gain_se\": 0.000542, \"paired_mse_gain_z\": 3.394, \"max_prs_x_pc_resid_corr\": -0.0511, \"max_prs_x_pc2_resid_corr\": -0.0576, \"residual_genetic_sq_corr\": 0.0143, \"reason\": \"Reading: The model with n_pc=5 and monotone spline link showed improved performance. Reducing n_pc to 3 may simplify the gate and improve generalization, especially if the most informative PCs are captured in the lower-dimensional space. | Hypothesis: Testing a linear gate with a monotone spline link and n_pc=3 to reduce model complexity and potentially improve generalization by focusing on the most informative genetic PCs.\"}, {\"name\": \"pc5_l20.01_linear_monotone_spline\", \"config\": {\"n_pc\": 5, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.131884, \"oof_incremental_r2\": 0.077224, \"paired_mse_gain\": 0.001814, \"conditional_gain_se\": 0.000456, \"paired_mse_gain_z\": 3.977, \"max_prs_x_pc_resid_corr\": -0.0357, \"max_prs_x_pc2_resid_corr\": -0.0605, \"residual_genetic_sq_corr\": 0.0167, \"reason\": \"Reading: The previous attempt with a power link and n_pc=5 slightly reduced MSE but showed similar residual nonlinearity. A monotone spline link could better model structured nonlinearity in the genetic mixture score, especially given the residual genetic squared correlation and curvature. | Hypothesis: Testing a linear gate with a monotone spline link and fewer PCs (n_pc=5) to better capture nonlinear patterns in the genetic mixture score, leveraging the spline's flexibility for structured residual signal.\"}, {\"name\": \"pc3_l20.01_quadratic_monotone_spline\", \"config\": {\"n_pc\": 3, \"l2_gate\": 0.01, \"gate\": \"quadratic\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.131982, \"oof_incremental_r2\": 0.076697, \"paired_mse_gain\": 0.001717, \"conditional_gain_se\": 0.000622, \"paired_mse_gain_z\": 2.758, \"max_prs_x_pc_resid_corr\": -0.0558, \"max_prs_x_pc2_resid_corr\": -0.0523, \"residual_genetic_sq_corr\": 0.0129, \"reason\": \"Reading: The model with n_pc=3 and monotone spline link showed strong performance. A quadratic gate could better model nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal while maintaining simplicity. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=3 to capture nonlinear interactions between genetic PCs while reducing model complexity, potentially improving the model's fit for structured residual signal.\"}, {\"name\": \"pc5_l20.01_quadratic_monotone_spline\", \"config\": {\"n_pc\": 5, \"l2_gate\": 0.01, \"gate\": \"quadratic\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.132268, \"oof_incremental_r2\": 0.074999, \"paired_mse_gain\": 0.00143, \"conditional_gain_se\": 0.000587, \"paired_mse_gain_z\": 2.437, \"max_prs_x_pc_resid_corr\": -0.0339, \"max_prs_x_pc2_resid_corr\": -0.0494, \"residual_genetic_sq_corr\": 0.0062, \"reason\": \"Reading: The monotone spline link with a linear gate and n_pc=5 showed improved MSE and residual nonlinearity. A quadratic gate could better model nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=5 to capture nonlinear interactions between genetic PCs, which may improve the model's ability to handle structured residual signal in the genetic mixture score.\"}, {\"name\": \"pc2_l20.01_linear_monotone_spline\", \"config\": {\"n_pc\": 2, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.132359, \"oof_incremental_r2\": 0.074584, \"paired_mse_gain\": 0.001339, \"conditional_gain_se\": 0.000596, \"paired_mse_gain_z\": 2.248, \"max_prs_x_pc_resid_corr\": -0.0553, \"max_prs_x_pc2_resid_corr\": -0.0568, \"residual_genetic_sq_corr\": 0.0134, \"reason\": \"Reading: The model with n_pc=3 and monotone spline link showed strong performance. Reducing n_pc to 2 may simplify the gate further and improve generalization, especially if the most informative PCs are captured in this lower-dimensional space. | Hypothesis: Testing a linear gate with a monotone spline link and n_pc=2 to further reduce model complexity and focus on the most significant genetic PCs, potentially improving generalization and reducing overfitting.\"}, {\"name\": \"pc2_l20.01_quadratic_monotone_spline\", \"config\": {\"n_pc\": 2, \"l2_gate\": 0.01, \"gate\": \"quadratic\", \"link\": \"monotone_spline\"}, \"oof_mse\": 0.132432, \"oof_incremental_r2\": 0.074098, \"paired_mse_gain\": 0.001267, \"conditional_gain_se\": 0.00063, \"paired_mse_gain_z\": 2.01, \"max_prs_x_pc_resid_corr\": -0.0579, \"max_prs_x_pc2_resid_corr\": -0.0513, \"residual_genetic_sq_corr\": 0.0061, \"reason\": \"Reading: The model with n_pc=3 and quadratic gate showed improved performance. Reducing n_pc to 2 may simplify the gate further and improve generalization, especially if the most informative PCs are captured in this lower-dimensional space. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=2 to further reduce model complexity while capturing nonlinear interactions between genetic PCs, potentially improving the model's fit for structured residual signal.\"}, {\"name\": \"pc5_l20.01_linear_power\", \"config\": {\"n_pc\": 5, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"power\"}, \"oof_mse\": 0.133663, \"oof_incremental_r2\": 0.066825, \"paired_mse_gain\": 3.5e-05, \"conditional_gain_se\": 0.000561, \"paired_mse_gain_z\": 0.063, \"max_prs_x_pc_resid_corr\": -0.0577, \"max_prs_x_pc2_resid_corr\": 0.0571, \"residual_genetic_sq_corr\": 0.0129, \"reason\": \"Reading: The baseline model uses a linear gate and identity link, which may not capture nonlinear relationships in the genetic mixture score. The residual genetic squared correlation suggests some nonlinearity, which could be addressed by switching the link to 'power'. Reducing n_pc to 5 might simplify the gate and improve generalization. | Hypothesis: Testing a linear gate with a power link and fewer PCs (n_pc=5) to capture potential nonlinearities in the genetic mixture score while reducing model complexity.\"}, {\"name\": \"pc10_l20.01_linear_identity\", \"config\": {\"n_pc\": 10, \"l2_gate\": 0.01, \"gate\": \"linear\", \"link\": \"identity\"}, \"oof_mse\": 0.133698, \"oof_incremental_r2\": 0.067745, \"paired_mse_gain\": 0.0, \"conditional_gain_se\": 0.0, \"paired_mse_gain_z\": 0.0, \"max_prs_x_pc_resid_corr\": -0.0336, \"max_prs_x_pc2_resid_corr\": -0.058, \"residual_genetic_sq_corr\": 0.0179, \"reason\": \"Required frozen Stage 2 baseline\"}], \"failed\": []}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "function": {
+            "name": "select_variant",
+            "arguments": {
+              "reason": "The model with n_pc=3, linear gate, and monotone spline link has the lowest OOF MSE of 0.131858. It shows a paired MSE gain of 0.00184 over the baseline, with a paired MSE gain z-score of 3.394, indicating a meaningful improvement in performance.",
+              "name": "pc3_l20.01_linear_monotone_spline"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_name": "select_variant",
+      "content": "{\"selected\": {\"name\": \"pc3_l20.01_linear_monotone_spline\", \"reason\": \"The model with n_pc=3, linear gate, and monotone spline link has the lowest OOF MSE of 0.131858. It shows a paired MSE gain of 0.00184 over the baseline, with a paired MSE gain z-score of 3.394, indicating a meaningful improvement in performance.\"}, \"status\": \"finalized_for_confirmation\"}"
+    }
+  ]
+}

@@ -48,22 +48,21 @@ BUDGET AND EVALUATION PROTOCOL:
 - Total budget is 12 candidate evaluations INCLUDING the Stage 2 baseline (pc10_l20.01_linear_identity).
 - Duplicate configurations are cached (0 budget cost). Invalid arguments return an error.
 - Metrics come from 3-fold training cross-validation (OOF = out-of-fold). You have NO access to validation or test labels.
-- After you call select_variant, Python will run ONE single validation confirmation check outside your budget (falling back to Stage 2 if validation MSE is worse).
+- After you call select_variant, Python runs ONE single validation confirmation check outside your budget (retaining Stage 2 if validation MSE is worse).
 
-HOW TO CONDUCT SCIENTIFIC, CONTROLLED EXPERIMENTS:
-1. Change ONE factor at a time from your current best candidate so you know WHICH change helped (never change n_pc, l2_gate, gate, and link all at once on the first trial).
-2. Recommended diagnostic-driven progression (adapt based on observed results):
-   - Step A (Gate complexity & regularization): First check if reducing gate PCs (e.g., n_pc=5, 3, or 2 at l2_gate=0.01) or tuning l2_gate (0.001, 0.1, 1.0) under gate='linear', link='identity' lowers OOF MSE, since a 10-PC softmax gate can overfit on n=2,000.
-   - Step B (Nonlinear gate check): From your best linear (n_pc, l2_gate), test gate='quadratic' if |max_prs_x_pc2_resid_corr| >= 0.035 or PC1-tercile diagnostics show uneven ancestry fit (use l2_gate=0.01, 0.1, or 1.0 to control variance).
-   - Step C (Nonlinear genetic-link check): From your best gate config, test link='monotone_spline' if |residual_genetic_sq_corr| >= 0.035 or genetic_quadratic_curvature_r2 >= 0.0015 (or test once if linear/gate tuning plateaus), and link='power' only if |residual_genetic_cube_corr| is notable.
-   - Note: Plain residual_pc1_correlation alone does NOT prove a gate defect; PRS-by-PC residual correlations (max_prs_x_pc_resid_corr, max_prs_x_pc2_resid_corr) are more specific gate-defect signals.
-3. Interpreting uncertainty honestly:
-   - Lower oof_mse (higher positive paired_mse_gain) is better.
-   - paired_mse_gain_z = paired_mse_gain / conditional_gain_se (descriptive only, NOT corrected for fold overlap or adaptive search).
-   - Do NOT claim a gain is "statistically significant" (conditional_gain_se is descriptive only, not corrected for fold overlap or adaptive search).
-   - Use your budget thoughtfully (typically 6 to 12 controlled evaluations to explore the best direction before finalizing).
-   - ALWAYS call get_history immediately before calling select_variant so you read and cite the exact top candidate name, oof_mse, paired_mse_gain, and paired_mse_gain_z from the ranked table (never rely on memory).
-   - Selection rule: from get_history's ranked table, select the top candidate if its paired_mse_gain_z >= 0.5 (and check diagnose_candidate for PC1-tercile balance if needed); if NO candidate reaches paired_mse_gain_z >= 0.5, retain the Stage 2 baseline (pc10_l20.01_linear_identity) and state honestly that CV evidence did not support a change.
+DIAGNOSTICS GUIDE (interpret evidence freely — do NOT follow a fixed checklist):
+- Primary CV metric: lower oof_mse (equivalently positive paired_mse_gain vs Stage 2).
+- Uncertainty: conditional_gain_se and paired_mse_gain_z are descriptive only (conditional on fixed fits, NOT corrected for fold overlap or adaptive selection). NEVER write "statistically significant" or "statistically meaningful" for any CV gain.
+- Reference noise scale on n=2,000 training individuals: pure random correlations have typical magnitude ~ 1/sqrt(2000) ≈ 0.022. Correlations near ±0.02 or smaller are consistent with sampling noise; larger magnitudes point to structured residual signal.
+- Gate diagnostics: plain residual_pc1_correlation alone does NOT prove a gate defect. Prefer targeted PRS-by-PC interactions (max_prs_x_pc_resid_corr, max_prs_x_pc2_resid_corr), gate_mean_entropy, and oof_r2_eur_dist_terciles ([most_EUR, mid_EUR, least_EUR]) when deciding whether to adjust n_pc, l2_gate, or gate='quadratic'.
+- Link diagnostics: residual_genetic_sq_corr, residual_genetic_cube_corr, and genetic_quadratic_curvature_r2 measure residual nonlinearity against the genetic mixture score and indicate whether link='monotone_spline' or link='power' is worth testing.
+
+HOW TO EXPERIMENT AND FINALIZE:
+- In every evaluate_variant call, fill BOTH prior_reading (your interpretation of the latest diagnostics/result) and hypothesis (what this specific next configuration tests and why it responds to the evidence).
+- Choose each next configuration based on what the diagnostics and prior outcomes actually show—adapt your search direction rather than repeating failed directions or following a fixed template across datasets.
+- You may stop early once evidence plateaus or use up to 12 evaluations.
+- Before calling select_variant, call get_history so you inspect the exact ranked table.
+- Selection rule (strictly symmetric with the comparison controller and validated by Python): propose the evaluated candidate with the lowest 3-fold OOF MSE (retaining Stage 2 baseline pc10_l20.01_linear_identity whenever no evaluated candidate has lower OOF MSE).
 """
 
 
@@ -105,8 +104,18 @@ def run_qwen_agent(
     selected: dict | None = None
     tool_calls_count = 0
 
+    def _best_evaluated() -> dict:
+        ok = [r for r in evaluator.records.values() if r.get("ok")]
+        # Tie-break strictly in favor of the Stage 2 baseline
+        return min(ok, key=lambda r: (r["oof_mse"], 0 if r["name"] == evaluator.baseline_name else 1))
+
     def evaluate_variant(
-        n_pc: int, l2_gate: float, gate: str, link: str, reason: str
+        n_pc: int,
+        l2_gate: float,
+        gate: str,
+        link: str,
+        prior_reading: str,
+        hypothesis: str,
     ) -> str:
         """Fit a permitted MoEPRS configuration with 3-fold training CV and return OOF diagnostics.
 
@@ -115,10 +124,12 @@ def run_qwen_agent(
             l2_gate: L2 regularization penalty on gate weights (0.001, 0.01, 0.1, or 1.0).
             gate: Gate feature basis ('linear' or 'quadratic').
             link: Genetic-score link ('identity', 'power', or 'monotone_spline').
-            reason: Concise scientific hypothesis motivating this evaluation.
+            prior_reading: 1-2 sentences interpreting the previous result and diagnostics.
+            hypothesis: 1-2 sentences stating what this configuration tests and why.
         """
+        combined_reason = f"Reading: {prior_reading.strip()} | Hypothesis: {hypothesis.strip()}"
         rec = evaluator.evaluate(
-            n_pc=n_pc, l2_gate=l2_gate, gate=gate, link=link, reason=reason
+            n_pc=n_pc, l2_gate=l2_gate, gate=gate, link=link, reason=combined_reason
         )
         if verbose:
             print(
@@ -130,7 +141,8 @@ def run_qwen_agent(
             )
         if not rec.get("ok"):
             return json.dumps(rec)
-        # Return concise core evidence; deeper tercile/entropy breakdown is in diagnose_candidate.
+        best = _best_evaluated()
+        # Return concise core evidence + current best; deep tercile/entropy breakdown is in diagnose_candidate.
         compact = {
             "name": rec["name"],
             "cached": rec.get("cached", False),
@@ -144,6 +156,11 @@ def run_qwen_agent(
             "max_prs_x_pc2_resid_corr": rec["max_prs_x_pc2_resid_corr"],
             "residual_genetic_sq_corr": rec["residual_genetic_sq_corr"],
             "genetic_quadratic_curvature_r2": rec["genetic_quadratic_curvature_r2"],
+            "best_so_far": {
+                "name": best["name"],
+                "oof_mse": best["oof_mse"],
+                "paired_mse_gain": best["paired_mse_gain"],
+            },
             "evaluations_remaining": rec["evaluations_remaining"],
         }
         return json.dumps(compact)
@@ -161,16 +178,24 @@ def run_qwen_agent(
         return json.dumps(evaluator.history())
 
     def select_variant(name: str, reason: str) -> str:
-        """Finalize one already evaluated successful candidate before single validation confirmation.
+        """Finalize the lowest-OOF-MSE evaluated candidate before single validation confirmation.
 
         Args:
-            name: Exact candidate name from evaluate_variant (may be the Stage 2 baseline).
-            reason: Concise justification referencing OOF MSE, paired gain, and conditional SE.
+            name: Exact candidate name with the lowest OOF MSE (may be Stage 2 baseline).
+            reason: Concise honest summary referencing OOF MSE, paired gain, and descriptive conditional SE.
         """
         nonlocal selected
         if name not in evaluator.predictions:
             raise ValueError(
                 f"Cannot select '{name}': must be one of {list(evaluator.predictions.keys())}"
+            )
+        best = _best_evaluated()
+        if name != best["name"]:
+            raise ValueError(
+                f"Predeclared symmetric selection rule requires selecting the lowest-OOF-MSE "
+                f"evaluated candidate, which is '{best['name']}' (oof_mse={best['oof_mse']:.6f}, "
+                f"paired_mse_gain={best['paired_mse_gain']:+.6f}), not '{name}' "
+                f"(oof_mse={evaluator.records[name]['oof_mse']:.6f}). Call get_history or select '{best['name']}'."
             )
         selected = {"name": name, "reason": reason}
         return json.dumps({"selected": selected, "status": "finalized_for_confirmation"})

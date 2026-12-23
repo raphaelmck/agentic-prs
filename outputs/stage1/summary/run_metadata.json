@@ -1,0 +1,42 @@
+{
+  "viprs_config": {
+    "estimator": "block_ld_viprs_precision",
+    "h2": 0.6,
+    "pi_init": 0.01,
+    "max_iter": 200,
+    "tol": 1e-07,
+    "pi_bounds": [
+      0.0001,
+      0.5
+    ],
+    "min_sigma_b2": 1e-08,
+    "track_elbo": true
+  },
+  "sources": [
+    "EUR",
+    "AFR",
+    "EAS",
+    "SAS",
+    "AMR"
+  ],
+  "transfer_covariates": [
+    "age",
+    "sex"
+  ],
+  "dev_replicates": [
+    0
+  ],
+  "n_total_fits": 200,
+  "n_converged": 188,
+  "n_nonconverged": 12,
+  "n_elbo_monotonic": 200,
+  "n_pi_upper_bound_active": 93,
+  "n_pi_lower_bound_active": 0,
+  "total_runtime_s": 62.86,
+  "hygiene": {
+    "source_fitting_uses_target_labels": false,
+    "target_standardization_fit_on": "idx_train (split == 0) only",
+    "transfer_assessment_uses_target_covariates": false,
+    "target_val_or_test_labels_accessed": false
+  }
+}

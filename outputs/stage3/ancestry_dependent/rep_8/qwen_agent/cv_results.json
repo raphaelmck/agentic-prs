@@ -1,0 +1,311 @@
+{
+  "scenario": "ancestry_dependent",
+  "replicate": 8,
+  "baseline_name": "pc10_l20.01_linear_identity",
+  "proposed": "pc5_l20.01_linear_identity",
+  "selection_reason": "The candidate pc5_l20.01_linear_identity has the lowest OOF MSE of 0.342165, indicating the best performance among evaluated configurations. It shows a small positive paired MSE gain compared to the baseline, suggesting a slight improvement in model fit.",
+  "confirmed_on_validation": false,
+  "selected": "pc10_l20.01_linear_identity",
+  "fell_back_to_stage2": true,
+  "confirmation_rule": "retain Stage 2 baseline if proposed validation MSE > Stage 2 validation MSE",
+  "confirmation": {
+    "pc10_l20.01_linear_identity": {
+      "validation_mse": 0.35772181184224805,
+      "validation_incremental_r2": 0.03035243357213291,
+      "validation_calibration_slope": 1.0210137360244247,
+      "validation_r2_eur_dist_terciles": [
+        0.04474246930299264,
+        0.007298576229498921,
+        0.06472478008920302
+      ],
+      "oof_mse": 0.342911,
+      "oof_incremental_r2": 0.02396
+    },
+    "pc5_l20.01_linear_identity": {
+      "validation_mse": 0.35808132042416446,
+      "validation_incremental_r2": 0.029104327120236695,
+      "validation_calibration_slope": 1.0256984085053533,
+      "validation_r2_eur_dist_terciles": [
+        0.04836477739415623,
+        0.007801423733267754,
+        0.0617876089601237
+      ],
+      "oof_mse": 0.342165,
+      "oof_incremental_r2": 0.02433
+    }
+  },
+  "search_candidate_evaluations": 6,
+  "search_cache_hits": 0,
+  "search_failed_evaluations": 0,
+  "search_outer_fold_fits": 18,
+  "search_inner_spline_fits": 6,
+  "confirmation_outer_fits": 2,
+  "confirmation_inner_spline_fits": 0,
+  "confirmation_seconds": 0.841,
+  "experiments": [
+    {
+      "name": "pc10_l20.01_linear_identity",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "identity"
+      },
+      "reason": "Required frozen Stage 2 baseline",
+      "oof_incremental_r2": 0.02396,
+      "oof_mse": 0.342911,
+      "paired_mse_gain": 0.0,
+      "conditional_gain_se": 0.0,
+      "paired_mse_gain_z": 0.0,
+      "oof_calibration_slope": 0.9575,
+      "residual_pc1_correlation": -0.0063,
+      "max_prs_x_pc_resid_corr": 0.0625,
+      "max_prs_x_pc_pair": "EUR_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": -0.0322,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC4^2",
+      "residual_genetic_sq_corr": -0.0006,
+      "residual_genetic_cube_corr": -0.0388,
+      "genetic_quadratic_curvature_r2": 0.0,
+      "oof_r2_eur_dist_terciles": [
+        0.05992,
+        0.01088,
+        0.01711
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.35822,
+        0.35769,
+        0.31284
+      ],
+      "gate_mean_entropy": 1.4705,
+      "gate_max_weight_mean": 0.3612,
+      "seconds": 0.888,
+      "candidate_evaluations_used": 1,
+      "evaluations_remaining": 11,
+      "outer_fold_fits_total": 3,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc10_l20.1_linear_power",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.1,
+        "gate": "linear",
+        "link": "power"
+      },
+      "reason": "Reading: The baseline model uses a linear gate and identity link, showing a small residual correlation with PC1 and some nonlinearity in the genetic mixture score. Testing a linear gate with a power link could capture nonlinear patterns in the genetic mixture score. | Hypothesis: This configuration tests whether a power link can better capture nonlinear patterns in the genetic mixture score, potentially improving the model's fit.",
+      "oof_incremental_r2": 0.016564,
+      "oof_mse": 0.345474,
+      "paired_mse_gain": -0.002564,
+      "conditional_gain_se": 0.001735,
+      "paired_mse_gain_z": -1.477,
+      "oof_calibration_slope": 0.9796,
+      "residual_pc1_correlation": -0.0035,
+      "max_prs_x_pc_resid_corr": 0.0863,
+      "max_prs_x_pc_pair": "EUR_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": 0.0637,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.0143,
+      "residual_genetic_cube_corr": -0.0198,
+      "genetic_quadratic_curvature_r2": 0.00021,
+      "oof_r2_eur_dist_terciles": [
+        0.03605,
+        0.0085,
+        0.01582
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.36882,
+        0.35587,
+        0.31175
+      ],
+      "gate_mean_entropy": 1.6003,
+      "gate_max_weight_mean": 0.2379,
+      "seconds": 0.825,
+      "candidate_evaluations_used": 2,
+      "evaluations_remaining": 10,
+      "outer_fold_fits_total": 6,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc5_l20.01_linear_identity",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "identity"
+      },
+      "reason": "Reading: The baseline model uses 10 genetic PCs with a linear gate and identity link, showing some residual correlations with PCs and nonlinearity in the genetic mixture score. Testing with 5 PCs might reduce overfitting while still capturing key genetic structure. | Hypothesis: This configuration tests whether increasing the number of genetic PCs in the gate from 10 to 5 could improve model performance by capturing more variation in the genetic structure.",
+      "oof_incremental_r2": 0.02433,
+      "oof_mse": 0.342165,
+      "paired_mse_gain": 0.000746,
+      "conditional_gain_se": 0.000994,
+      "paired_mse_gain_z": 0.75,
+      "oof_calibration_slope": 0.9674,
+      "residual_pc1_correlation": -0.0056,
+      "max_prs_x_pc_resid_corr": 0.064,
+      "max_prs_x_pc_pair": "EUR_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": -0.0359,
+      "max_prs_x_pc2_pair": "AFR_viprsxPC4^2",
+      "residual_genetic_sq_corr": -0.0048,
+      "residual_genetic_cube_corr": -0.0285,
+      "genetic_quadratic_curvature_r2": 1e-05,
+      "oof_r2_eur_dist_terciles": [
+        0.05986,
+        0.01042,
+        0.01969
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.3587,
+        0.35738,
+        0.31044
+      ],
+      "gate_mean_entropy": 1.5059,
+      "gate_max_weight_mean": 0.3323,
+      "seconds": 0.888,
+      "candidate_evaluations_used": 3,
+      "evaluations_remaining": 9,
+      "outer_fold_fits_total": 9,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc10_l20.01_quadratic_identity",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "link": "identity"
+      },
+      "reason": "Reading: The baseline model uses a linear gate and identity link, showing some residual correlations with PCs and nonlinearity in the genetic mixture score. A quadratic gate might better capture nonlinear relationships in the genetic structure. | Hypothesis: This configuration tests whether a quadratic gate basis could better capture nonlinear relationships in the genetic PCs, potentially improving the model's fit.",
+      "oof_incremental_r2": 0.022012,
+      "oof_mse": 0.347025,
+      "paired_mse_gain": -0.004114,
+      "conditional_gain_se": 0.002099,
+      "paired_mse_gain_z": -1.96,
+      "oof_calibration_slope": 0.9147,
+      "residual_pc1_correlation": -0.0054,
+      "max_prs_x_pc_resid_corr": 0.0548,
+      "max_prs_x_pc_pair": "EUR_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": -0.0406,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC4^2",
+      "residual_genetic_sq_corr": 0.0202,
+      "residual_genetic_cube_corr": -0.0834,
+      "genetic_quadratic_curvature_r2": 0.00075,
+      "oof_r2_eur_dist_terciles": [
+        0.05111,
+        0.01132,
+        0.01109
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.36173,
+        0.36071,
+        0.31865
+      ],
+      "gate_mean_entropy": 1.3197,
+      "gate_max_weight_mean": 0.4481,
+      "seconds": 0.904,
+      "candidate_evaluations_used": 4,
+      "evaluations_remaining": 8,
+      "outer_fold_fits_total": 12,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc5_l20.1_linear_identity",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 0.1,
+        "gate": "linear",
+        "link": "identity"
+      },
+      "reason": "Reading: The baseline model uses 10 genetic PCs with a linear gate and identity link, showing some residual correlations with PCs and nonlinearity in the genetic mixture score. Testing with 5 PCs and higher L2 regularization might reduce overfitting while still capturing key genetic structure. | Hypothesis: This configuration tests whether reducing the number of genetic PCs from 10 to 5 with a higher L2 regularization could improve model performance by reducing overfitting.",
+      "oof_incremental_r2": 0.017185,
+      "oof_mse": 0.345409,
+      "paired_mse_gain": -0.002498,
+      "conditional_gain_se": 0.001642,
+      "paired_mse_gain_z": -1.521,
+      "oof_calibration_slope": 0.9758,
+      "residual_pc1_correlation": -0.003,
+      "max_prs_x_pc_resid_corr": 0.0863,
+      "max_prs_x_pc_pair": "EUR_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": 0.063,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.0097,
+      "residual_genetic_cube_corr": -0.0181,
+      "genetic_quadratic_curvature_r2": 0.00011,
+      "oof_r2_eur_dist_terciles": [
+        0.03525,
+        0.00836,
+        0.01889
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.369,
+        0.35699,
+        0.31025
+      ],
+      "gate_mean_entropy": 1.6014,
+      "gate_max_weight_mean": 0.2349,
+      "seconds": 0.833,
+      "candidate_evaluations_used": 5,
+      "evaluations_remaining": 7,
+      "outer_fold_fits_total": 15,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc10_l20.01_linear_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The baseline model uses a linear gate and identity link, showing some residual correlations with PCs and nonlinearity in the genetic mixture score. Testing a monotone spline link might better capture nonlinear patterns in the genetic mixture score. | Hypothesis: This configuration tests whether using a monotone spline link function could better capture nonlinear patterns in the genetic mixture score, potentially improving the model's fit.",
+      "oof_incremental_r2": 0.019743,
+      "oof_mse": 0.3436,
+      "paired_mse_gain": -0.000689,
+      "conditional_gain_se": 0.001235,
+      "paired_mse_gain_z": -0.558,
+      "oof_calibration_slope": 0.9917,
+      "residual_pc1_correlation": -0.0054,
+      "max_prs_x_pc_resid_corr": 0.0672,
+      "max_prs_x_pc_pair": "EUR_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": 0.0586,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC3^2",
+      "residual_genetic_sq_corr": -0.0062,
+      "residual_genetic_cube_corr": 0.004,
+      "genetic_quadratic_curvature_r2": 9e-05,
+      "oof_r2_eur_dist_terciles": [
+        0.05264,
+        0.0082,
+        0.01292
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.36301,
+        0.35541,
+        0.31239
+      ],
+      "gate_mean_entropy": 1.4705,
+      "gate_max_weight_mean": 0.3612,
+      "seconds": 1.975,
+      "candidate_evaluations_used": 6,
+      "evaluations_remaining": 6,
+      "outer_fold_fits_total": 18,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 6
+    }
+  ]
+}

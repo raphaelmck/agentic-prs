@@ -1,0 +1,355 @@
+{
+  "scenario": "shared_effects",
+  "replicate": 1,
+  "baseline_name": "pc10_l20.01_linear_identity",
+  "proposed": "pc3_l20.01_quadratic_monotone_spline",
+  "selection_reason": "This candidate has the lowest OOF MSE (0.179426) among all evaluated configurations, with a paired MSE gain of 0.000267 and a paired MSE gain z-score of 0.309. It uses a quadratic gate with radial basis components and a monotone spline link, which may better capture complex nonlinear relationships in the genetic mixture score.",
+  "confirmed_on_validation": true,
+  "selected": "pc3_l20.01_quadratic_monotone_spline",
+  "fell_back_to_stage2": false,
+  "confirmation_rule": "retain Stage 2 baseline if proposed validation MSE > Stage 2 validation MSE",
+  "confirmation": {
+    "pc10_l20.01_linear_identity": {
+      "validation_mse": 0.18430543952738163,
+      "validation_incremental_r2": 0.09805779258925473,
+      "validation_calibration_slope": 0.9367225925012724,
+      "validation_r2_eur_dist_terciles": [
+        0.1062323304982109,
+        0.11305336375199337,
+        0.0794578686991031
+      ],
+      "oof_mse": 0.179693,
+      "oof_incremental_r2": 0.107414
+    },
+    "pc3_l20.01_quadratic_monotone_spline": {
+      "validation_mse": 0.1835699593450867,
+      "validation_incremental_r2": 0.0998908481156856,
+      "validation_calibration_slope": 0.9345001613683855,
+      "validation_r2_eur_dist_terciles": [
+        0.10635409303683596,
+        0.11772508724531872,
+        0.07718789694695838
+      ],
+      "oof_mse": 0.179426,
+      "oof_incremental_r2": 0.108768
+    }
+  },
+  "search_candidate_evaluations": 7,
+  "search_cache_hits": 0,
+  "search_failed_evaluations": 0,
+  "search_outer_fold_fits": 21,
+  "search_inner_spline_fits": 6,
+  "confirmation_outer_fits": 2,
+  "confirmation_inner_spline_fits": 2,
+  "confirmation_seconds": 1.363,
+  "experiments": [
+    {
+      "name": "pc10_l20.01_linear_identity",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "identity"
+      },
+      "reason": "Required frozen Stage 2 baseline",
+      "oof_incremental_r2": 0.107414,
+      "oof_mse": 0.179693,
+      "paired_mse_gain": 0.0,
+      "conditional_gain_se": 0.0,
+      "paired_mse_gain_z": 0.0,
+      "oof_calibration_slope": 0.9759,
+      "residual_pc1_correlation": -0.0074,
+      "max_prs_x_pc_resid_corr": 0.064,
+      "max_prs_x_pc_pair": "SAS_viprsxPC3",
+      "max_prs_x_pc2_resid_corr": 0.0486,
+      "max_prs_x_pc2_pair": "EAS_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.0482,
+      "residual_genetic_cube_corr": -0.0146,
+      "genetic_quadratic_curvature_r2": 0.00229,
+      "oof_r2_eur_dist_terciles": [
+        0.16271,
+        0.08366,
+        0.07367
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.15957,
+        0.19468,
+        0.18485
+      ],
+      "gate_mean_entropy": 1.3993,
+      "gate_max_weight_mean": 0.4205,
+      "seconds": 0.897,
+      "candidate_evaluations_used": 1,
+      "evaluations_remaining": 11,
+      "outer_fold_fits_total": 3,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc5_l20.01_linear_power",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "power"
+      },
+      "reason": "Reading: The baseline model uses a linear gate and identity link, which may not capture nonlinear relationships in the genetic mixture score. Testing a linear gate with a power link could improve performance by allowing for odd-signed power transformations of the genetic mixture score. | Hypothesis: This configuration tests whether a power link can better capture nonlinear relationships in the genetic mixture score while maintaining a linear gate, potentially improving model performance.",
+      "oof_incremental_r2": 0.100956,
+      "oof_mse": 0.181148,
+      "paired_mse_gain": -0.001455,
+      "conditional_gain_se": 0.000819,
+      "paired_mse_gain_z": -1.777,
+      "oof_calibration_slope": 1.0037,
+      "residual_pc1_correlation": -0.0077,
+      "max_prs_x_pc_resid_corr": 0.0646,
+      "max_prs_x_pc_pair": "SAS_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": 0.0595,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC2^2",
+      "residual_genetic_sq_corr": 0.0396,
+      "residual_genetic_cube_corr": -0.027,
+      "genetic_quadratic_curvature_r2": 0.0013,
+      "oof_r2_eur_dist_terciles": [
+        0.14782,
+        0.08806,
+        0.06649
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.16352,
+        0.19332,
+        0.18662
+      ],
+      "gate_mean_entropy": 1.4509,
+      "gate_max_weight_mean": 0.3884,
+      "seconds": 0.905,
+      "candidate_evaluations_used": 2,
+      "evaluations_remaining": 10,
+      "outer_fold_fits_total": 6,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc3_l20.01_linear_power",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 3,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "power"
+      },
+      "reason": "Reading: The previous attempt with n_pc=5 and power link showed a slight increase in MSE compared to the baseline. Reducing n_pc to 3 may simplify the gate and focus on the most informative PCs, potentially improving performance. | Hypothesis: This configuration tests whether reducing the number of genetic PCs to 3 while keeping the linear gate and power link can improve model performance by simplifying the gate structure and potentially capturing more relevant genetic variation.",
+      "oof_incremental_r2": 0.107148,
+      "oof_mse": 0.179751,
+      "paired_mse_gain": -5.8e-05,
+      "conditional_gain_se": 0.000854,
+      "paired_mse_gain_z": -0.068,
+      "oof_calibration_slope": 1.018,
+      "residual_pc1_correlation": -0.0086,
+      "max_prs_x_pc_resid_corr": 0.0642,
+      "max_prs_x_pc_pair": "SAS_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": 0.0597,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC2^2",
+      "residual_genetic_sq_corr": 0.0411,
+      "residual_genetic_cube_corr": -0.007,
+      "genetic_quadratic_curvature_r2": 0.0013,
+      "oof_r2_eur_dist_terciles": [
+        0.15412,
+        0.09433,
+        0.07189
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.16214,
+        0.19183,
+        0.1853
+      ],
+      "gate_mean_entropy": 1.4528,
+      "gate_max_weight_mean": 0.3878,
+      "seconds": 0.899,
+      "candidate_evaluations_used": 3,
+      "evaluations_remaining": 9,
+      "outer_fold_fits_total": 9,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc3_l20.1_linear_power",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 3,
+        "l2_gate": 0.1,
+        "gate": "linear",
+        "link": "power"
+      },
+      "reason": "Reading: The previous attempt with n_pc=3 and power link showed a very slight improvement over the baseline, but the gain was minimal. Increasing l2_gate to 0.1 may help regularize the gate weights further, potentially improving generalization. | Hypothesis: This configuration tests whether increasing the L2 regularization on the gate weights to 0.1 while keeping the linear gate and power link can improve model performance by reducing overfitting and stabilizing the gate weights.",
+      "oof_incremental_r2": 0.098122,
+      "oof_mse": 0.182004,
+      "paired_mse_gain": -0.002311,
+      "conditional_gain_se": 0.00104,
+      "paired_mse_gain_z": -2.222,
+      "oof_calibration_slope": 1.0404,
+      "residual_pc1_correlation": -0.0083,
+      "max_prs_x_pc_resid_corr": 0.0889,
+      "max_prs_x_pc_pair": "EAS_viprsxPC2",
+      "max_prs_x_pc2_resid_corr": 0.0885,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC2^2",
+      "residual_genetic_sq_corr": 0.053,
+      "residual_genetic_cube_corr": 0.0198,
+      "genetic_quadratic_curvature_r2": 0.00221,
+      "oof_r2_eur_dist_terciles": [
+        0.14497,
+        0.09093,
+        0.0602
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.16527,
+        0.19273,
+        0.18803
+      ],
+      "gate_mean_entropy": 1.585,
+      "gate_max_weight_mean": 0.2666,
+      "seconds": 0.92,
+      "candidate_evaluations_used": 4,
+      "evaluations_remaining": 8,
+      "outer_fold_fits_total": 12,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc3_l20.01_quadratic_power",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 3,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "link": "power"
+      },
+      "reason": "Reading: The linear gate with power link showed a small improvement over the baseline, but the gain was minimal. A quadratic gate may offer more flexibility in modeling nonlinear relationships, especially when combined with the power link. | Hypothesis: This configuration tests whether using a quadratic gate basis (with radial basis components) can better capture nonlinear relationships in the genetic mixture score, potentially improving model performance compared to the linear gate with power link.",
+      "oof_incremental_r2": 0.103218,
+      "oof_mse": 0.180636,
+      "paired_mse_gain": -0.000943,
+      "conditional_gain_se": 0.000981,
+      "paired_mse_gain_z": -0.962,
+      "oof_calibration_slope": 0.9988,
+      "residual_pc1_correlation": -0.0061,
+      "max_prs_x_pc_resid_corr": 0.0667,
+      "max_prs_x_pc_pair": "SAS_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": 0.0545,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC2^2",
+      "residual_genetic_sq_corr": 0.0316,
+      "residual_genetic_cube_corr": -0.0199,
+      "genetic_quadratic_curvature_r2": 0.00076,
+      "oof_r2_eur_dist_terciles": [
+        0.14808,
+        0.09103,
+        0.07114
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.16361,
+        0.19249,
+        0.18583
+      ],
+      "gate_mean_entropy": 1.4165,
+      "gate_max_weight_mean": 0.3904,
+      "seconds": 0.957,
+      "candidate_evaluations_used": 5,
+      "evaluations_remaining": 7,
+      "outer_fold_fits_total": 15,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc3_l20.1_quadratic_power",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 3,
+        "l2_gate": 0.1,
+        "gate": "quadratic",
+        "link": "power"
+      },
+      "reason": "Reading: The quadratic gate with l2_gate=0.01 showed a slight increase in MSE compared to the linear gate with power link. Increasing l2_gate to 0.1 may help regularize the gate weights further, potentially improving generalization. | Hypothesis: This configuration tests whether increasing the L2 regularization on the quadratic gate to 0.1 while keeping the quadratic gate and power link can improve model performance by reducing overfitting and stabilizing the gate weights.",
+      "oof_incremental_r2": 0.099821,
+      "oof_mse": 0.181447,
+      "paired_mse_gain": -0.001754,
+      "conditional_gain_se": 0.001007,
+      "paired_mse_gain_z": -1.742,
+      "oof_calibration_slope": 1.0195,
+      "residual_pc1_correlation": -0.0062,
+      "max_prs_x_pc_resid_corr": 0.0752,
+      "max_prs_x_pc_pair": "SAS_viprsxPC1",
+      "max_prs_x_pc2_resid_corr": 0.0655,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC2^2",
+      "residual_genetic_sq_corr": 0.0412,
+      "residual_genetic_cube_corr": -0.0007,
+      "genetic_quadratic_curvature_r2": 0.00125,
+      "oof_r2_eur_dist_terciles": [
+        0.14387,
+        0.091,
+        0.0654
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.16474,
+        0.1926,
+        0.18702
+      ],
+      "gate_mean_entropy": 1.4979,
+      "gate_max_weight_mean": 0.3358,
+      "seconds": 0.941,
+      "candidate_evaluations_used": 6,
+      "evaluations_remaining": 6,
+      "outer_fold_fits_total": 18,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc3_l20.01_quadratic_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 3,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The quadratic gate with power link showed a slight increase in MSE compared to the linear gate with power link. Testing a monotone spline link may offer more flexibility in modeling nonlinear relationships, especially with the quadratic gate's radial basis components. | Hypothesis: This configuration tests whether using a quadratic gate with radial basis components and a monotone spline link can better capture complex nonlinear relationships in the genetic mixture score, potentially improving model performance.",
+      "oof_incremental_r2": 0.108768,
+      "oof_mse": 0.179426,
+      "paired_mse_gain": 0.000267,
+      "conditional_gain_se": 0.000864,
+      "paired_mse_gain_z": 0.309,
+      "oof_calibration_slope": 0.9678,
+      "residual_pc1_correlation": 0.0012,
+      "max_prs_x_pc_resid_corr": 0.0666,
+      "max_prs_x_pc_pair": "SAS_viprsxPC3",
+      "max_prs_x_pc2_resid_corr": 0.0341,
+      "max_prs_x_pc2_pair": "EAS_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.0011,
+      "residual_genetic_cube_corr": -0.0272,
+      "genetic_quadratic_curvature_r2": 0.0,
+      "oof_r2_eur_dist_terciles": [
+        0.15634,
+        0.09043,
+        0.07912
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.16121,
+        0.19269,
+        0.18439
+      ],
+      "gate_mean_entropy": 1.4137,
+      "gate_max_weight_mean": 0.3938,
+      "seconds": 2.018,
+      "candidate_evaluations_used": 7,
+      "evaluations_remaining": 5,
+      "outer_fold_fits_total": 21,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 6
+    }
+  ]
+}

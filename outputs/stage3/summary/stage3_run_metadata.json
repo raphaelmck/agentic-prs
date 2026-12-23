@@ -1,0 +1,75 @@
+{
+  "environment": {
+    "python_version": "3.14.5",
+    "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M5 Pro",
+    "ram_gb": 48.0,
+    "ollama_version": "ollama version is 0.31.2",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "matplotlib": "3.11.2",
+      "ollama": "0.6.5"
+    }
+  },
+  "model": "qwen3:8b",
+  "model_digest": "500a1f067a9f",
+  "ollama_options": {
+    "think": false,
+    "temperature": 0,
+    "num_predict": 2048
+  },
+  "budget": 12,
+  "max_turns": 28,
+  "cv_seed": 0,
+  "random_search_seed_rule": "replicate index (0..9), identical across scenarios",
+  "dev_replicates": [
+    0
+  ],
+  "candidate_space": {
+    "n_pc": [
+      2,
+      3,
+      5,
+      10
+    ],
+    "l2_gate": [
+      0.001,
+      0.01,
+      0.1,
+      1.0
+    ],
+    "gate": [
+      "linear",
+      "quadratic"
+    ],
+    "link": [
+      "identity",
+      "power",
+      "monotone_spline"
+    ],
+    "spline_l2_penalty": 0.05,
+    "spline_quantiles": [
+      0.15,
+      0.35,
+      0.5,
+      0.65,
+      0.85
+    ],
+    "total_configs": 96,
+    "baseline": {
+      "n_pc": 10,
+      "l2_gate": 0.01,
+      "gate": "linear",
+      "link": "identity"
+    }
+  },
+  "confirmation_rule": "retain Stage 2 baseline if proposed validation MSE > Stage 2 validation MSE",
+  "system_prompt": "You are an autonomous statistical-genetics ML agent refining a fixed-expert MoEPRS model using 3-fold training cross-validation.\n\nMODEL CONSTRAINTS (strictly enforced by Python tools):\n- Source PRS weights are fixed (five ancestry-specific VIPRS experts).\n- The softmax gate reads genetic PCs only (or quadratic/radial transforms of PCs); weights are nonnegative and sum to 1.\n- Age and sex enter only as global linear additive covariates.\n- Any nonlinear link acts only on the genetic mixture score before adding global covariates.\n\nPERMITTED CONFIGURATION SPACE (96 total):\n- n_pc: [2, 3, 5, 10] (number of genetic PCs in the gate)\n- l2_gate: [0.001, 0.01, 0.1, 1.0] (L2 regularization on gate weights)\n- gate: ['linear', 'quadratic'] ('linear' PCs or regularized 'quadratic' PC + radial basis)\n- link: ['identity', 'power', 'monotone_spline'] ('identity' linear experts, 'power' odd signed-power expert basis, or regularized aggregate 'monotone_spline' on the genetic mixture score)\n\nBUDGET AND EVALUATION PROTOCOL:\n- Total budget is 12 candidate evaluations INCLUDING the Stage 2 baseline (pc10_l20.01_linear_identity).\n- Duplicate configurations are cached (0 budget cost). Invalid arguments return an error.\n- Metrics come from 3-fold training cross-validation (OOF = out-of-fold). You have NO access to validation or test labels.\n- After you call select_variant, Python runs ONE single validation confirmation check outside your budget (retaining Stage 2 if validation MSE is worse).\n\nDIAGNOSTICS GUIDE (interpret evidence freely \u2014 do NOT follow a fixed checklist):\n- Primary CV metric: lower oof_mse (equivalently positive paired_mse_gain vs Stage 2).\n- Uncertainty: conditional_gain_se and paired_mse_gain_z are descriptive only (conditional on fixed fits, NOT corrected for fold overlap or adaptive selection). NEVER write \"statistically significant\" or \"statistically meaningful\" for any CV gain.\n- Reference noise scale on n=2,000 training individuals: pure random correlations have typical magnitude ~ 1/sqrt(2000) \u2248 0.022. Correlations near \u00b10.02 or smaller are consistent with sampling noise; larger magnitudes point to structured residual signal.\n- Gate diagnostics: plain residual_pc1_correlation alone does NOT prove a gate defect. Prefer targeted PRS-by-PC interactions (max_prs_x_pc_resid_corr, max_prs_x_pc2_resid_corr), gate_mean_entropy, and oof_r2_eur_dist_terciles ([most_EUR, mid_EUR, least_EUR]) when deciding whether to adjust n_pc, l2_gate, or gate='quadratic'.\n- Link diagnostics: residual_genetic_sq_corr, residual_genetic_cube_corr, and genetic_quadratic_curvature_r2 measure residual nonlinearity against the genetic mixture score and indicate whether link='monotone_spline' or link='power' is worth testing.\n\nHOW TO EXPERIMENT AND FINALIZE:\n- In every evaluate_variant call, fill BOTH prior_reading (your interpretation of the latest diagnostics/result) and hypothesis (what this specific next configuration tests and why it responds to the evidence).\n- Choose each next configuration based on what the diagnostics and prior outcomes actually show\u2014adapt your search direction rather than repeating failed directions or following a fixed template across datasets.\n- You may stop early once evidence plateaus or use up to 12 evaluations.\n- Before calling select_variant, call get_history so you inspect the exact ranked table.\n- Selection rule (strictly symmetric with the comparison controller and validated by Python): propose the evaluated candidate with the lowest 3-fold OOF MSE (retaining Stage 2 baseline pc10_l20.01_linear_identity whenever no evaluated candidate has lower OOF MSE).\n",
+  "n_datasets": 40,
+  "qwen_finalized_normally": 40,
+  "batch_wall_clock_seconds": 2378.21
+}

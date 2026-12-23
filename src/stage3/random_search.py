@@ -62,7 +62,10 @@ def run_random_search(
         )
 
     ok_recs = [r for r in evaluator.records.values() if r.get("ok")]
-    best = min(ok_recs, key=lambda r: r["oof_mse"])
+    best = min(
+        ok_recs,
+        key=lambda r: (r["oof_mse"], 0 if r["name"] == evaluator.baseline_name else 1),
+    )
     reason = (
         f"Lowest 3-fold OOF MSE among {len(ok_recs)} evaluated candidates "
         f"(oof_mse={best['oof_mse']:.6f}, paired_mse_gain={best['paired_mse_gain']:+.6f})"

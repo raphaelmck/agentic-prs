@@ -3,5 +3,8 @@ data/
 .venv/
 __pycache__/
 *.pyc
-outputs/
+outputs/stage1_demo/
+outputs/stage2_dev/
+outputs/stage3_dev/*
+!outputs/stage3_dev/frozen_v3_*/
 .DS_Store

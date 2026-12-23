@@ -1,0 +1,443 @@
+{
+  "scenario": "shared_effects",
+  "replicate": 0,
+  "baseline_name": "pc10_l20.01_linear_identity",
+  "proposed": "pc5_l20.01_quadratic_monotone_spline",
+  "selection_reason": "The candidate pc5_l20.01_quadratic_monotone_spline has the lowest OOF MSE of 0.158618, with a paired MSE gain of 0.001492 and a paired MSE gain z-score of 1.663. This indicates a statistically meaningful improvement over the baseline, suggesting that the quadratic gate with monotone spline link and n_pc=5 provides the best balance between model complexity and performance.",
+  "confirmed_on_validation": true,
+  "selected": "pc5_l20.01_quadratic_monotone_spline",
+  "fell_back_to_stage2": false,
+  "confirmation_rule": "retain Stage 2 baseline if proposed validation MSE > Stage 2 validation MSE",
+  "confirmation": {
+    "pc10_l20.01_linear_identity": {
+      "validation_mse": 0.1611083711908291,
+      "validation_incremental_r2": 0.1099218808652912,
+      "validation_calibration_slope": 0.9845212252553998,
+      "validation_r2_eur_dist_terciles": [
+        0.12874575600875204,
+        0.1272495682679743,
+        0.08546398748340478
+      ],
+      "oof_mse": 0.16011,
+      "oof_incremental_r2": 0.104599
+    },
+    "pc5_l20.01_quadratic_monotone_spline": {
+      "validation_mse": 0.159975259636086,
+      "validation_incremental_r2": 0.1145537576009491,
+      "validation_calibration_slope": 1.0027046614694624,
+      "validation_r2_eur_dist_terciles": [
+        0.12154715655292281,
+        0.14200117751184904,
+        0.08921611110388761
+      ],
+      "oof_mse": 0.158618,
+      "oof_incremental_r2": 0.111247
+    }
+  },
+  "search_candidate_evaluations": 9,
+  "search_cache_hits": 1,
+  "search_failed_evaluations": 0,
+  "search_outer_fold_fits": 27,
+  "search_inner_spline_fits": 42,
+  "confirmation_outer_fits": 2,
+  "confirmation_inner_spline_fits": 2,
+  "confirmation_seconds": 1.344,
+  "experiments": [
+    {
+      "name": "pc10_l20.01_linear_identity",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 10,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "identity"
+      },
+      "reason": "Required frozen Stage 2 baseline",
+      "oof_incremental_r2": 0.104599,
+      "oof_mse": 0.16011,
+      "paired_mse_gain": 0.0,
+      "conditional_gain_se": 0.0,
+      "paired_mse_gain_z": 0.0,
+      "oof_calibration_slope": 0.981,
+      "residual_pc1_correlation": -0.0057,
+      "max_prs_x_pc_resid_corr": -0.0393,
+      "max_prs_x_pc_pair": "AFR_viprsxPC3",
+      "max_prs_x_pc2_resid_corr": 0.0345,
+      "max_prs_x_pc2_pair": "AMR_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.0268,
+      "residual_genetic_cube_corr": -0.0269,
+      "genetic_quadratic_curvature_r2": 0.0007,
+      "oof_r2_eur_dist_terciles": [
+        0.09068,
+        0.10188,
+        0.12787
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.14844,
+        0.17019,
+        0.16171
+      ],
+      "gate_mean_entropy": 1.4557,
+      "gate_max_weight_mean": 0.3716,
+      "seconds": 0.939,
+      "candidate_evaluations_used": 1,
+      "evaluations_remaining": 11,
+      "outer_fold_fits_total": 3,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc5_l20.01_linear_power",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "power"
+      },
+      "reason": "Reading: The baseline model uses a linear gate and identity link. The residual genetic squared correlation suggests some nonlinearity, which might be addressed by switching the link to 'power'. Reducing n_pc to 5 could simplify the gate and potentially improve performance. | Hypothesis: Testing a linear gate with a power link and fewer PCs (n_pc=5) to see if it captures residual nonlinearity better while reducing model complexity.",
+      "oof_incremental_r2": 0.102856,
+      "oof_mse": 0.160511,
+      "paired_mse_gain": -0.000401,
+      "conditional_gain_se": 0.000848,
+      "paired_mse_gain_z": -0.473,
+      "oof_calibration_slope": 1.0216,
+      "residual_pc1_correlation": 0.0022,
+      "max_prs_x_pc_resid_corr": -0.0555,
+      "max_prs_x_pc_pair": "AMR_viprsxPC3",
+      "max_prs_x_pc2_resid_corr": 0.0597,
+      "max_prs_x_pc2_pair": "AMR_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.0249,
+      "residual_genetic_cube_corr": -0.0093,
+      "genetic_quadratic_curvature_r2": 0.0008,
+      "oof_r2_eur_dist_terciles": [
+        0.08957,
+        0.10063,
+        0.12535
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.14801,
+        0.17078,
+        0.16276
+      ],
+      "gate_mean_entropy": 1.5036,
+      "gate_max_weight_mean": 0.3374,
+      "seconds": 0.925,
+      "candidate_evaluations_used": 2,
+      "evaluations_remaining": 10,
+      "outer_fold_fits_total": 6,
+      "inner_spline_fits_added": 0,
+      "inner_spline_fits_total": 0
+    },
+    {
+      "name": "pc5_l20.01_linear_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 0.01,
+        "gate": "linear",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The previous attempt with a power link and n_pc=5 showed a slight increase in MSE. Testing a monotone spline link might better capture nonlinear patterns in the genetic mixture score. Keeping n_pc=5 maintains simplicity while allowing for more flexible modeling. | Hypothesis: Testing a linear gate with a monotone spline link and fewer PCs (n_pc=5) to capture potential nonlinear patterns in the genetic mixture score while maintaining model simplicity.",
+      "oof_incremental_r2": 0.10868,
+      "oof_mse": 0.159129,
+      "paired_mse_gain": 0.00098,
+      "conditional_gain_se": 0.000677,
+      "paired_mse_gain_z": 1.448,
+      "oof_calibration_slope": 1.0034,
+      "residual_pc1_correlation": -0.0048,
+      "max_prs_x_pc_resid_corr": -0.0377,
+      "max_prs_x_pc_pair": "AFR_viprsxPC3",
+      "max_prs_x_pc2_resid_corr": 0.0378,
+      "max_prs_x_pc2_pair": "AMR_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.0139,
+      "residual_genetic_cube_corr": -0.0017,
+      "genetic_quadratic_curvature_r2": 0.00019,
+      "oof_r2_eur_dist_terciles": [
+        0.0995,
+        0.10882,
+        0.12557
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.14636,
+        0.16888,
+        0.16217
+      ],
+      "gate_mean_entropy": 1.5057,
+      "gate_max_weight_mean": 0.3351,
+      "seconds": 2.007,
+      "candidate_evaluations_used": 3,
+      "evaluations_remaining": 9,
+      "outer_fold_fits_total": 9,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 6
+    },
+    {
+      "name": "pc5_l20.01_quadratic_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The linear gate with monotone spline link showed a slight improvement. A quadratic gate might better capture nonlinear interactions between genetic PCs, potentially improving the model's ability to fit complex patterns in the data. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=5 to capture nonlinear interactions between genetic PCs while maintaining model flexibility.",
+      "oof_incremental_r2": 0.111247,
+      "oof_mse": 0.158618,
+      "paired_mse_gain": 0.001492,
+      "conditional_gain_se": 0.000897,
+      "paired_mse_gain_z": 1.663,
+      "oof_calibration_slope": 1.0234,
+      "residual_pc1_correlation": -0.0058,
+      "max_prs_x_pc_resid_corr": -0.0493,
+      "max_prs_x_pc_pair": "AFR_viprsxPC3",
+      "max_prs_x_pc2_resid_corr": 0.0405,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC5^2",
+      "residual_genetic_sq_corr": 0.0195,
+      "residual_genetic_cube_corr": 0.0019,
+      "genetic_quadratic_curvature_r2": 0.00043,
+      "oof_r2_eur_dist_terciles": [
+        0.10771,
+        0.11228,
+        0.12051
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.14472,
+        0.16813,
+        0.16302
+      ],
+      "gate_mean_entropy": 1.438,
+      "gate_max_weight_mean": 0.386,
+      "seconds": 2.015,
+      "candidate_evaluations_used": 4,
+      "evaluations_remaining": 8,
+      "outer_fold_fits_total": 12,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 12
+    },
+    {
+      "name": "pc3_l20.01_quadratic_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 3,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The quadratic gate with monotone spline link and n_pc=5 showed improvement. Reducing n_pc to 3 might simplify the model while still allowing for nonlinear interactions, potentially improving performance. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=3 to reduce model complexity while maintaining the ability to capture nonlinear interactions between genetic PCs.",
+      "oof_incremental_r2": 0.109278,
+      "oof_mse": 0.159012,
+      "paired_mse_gain": 0.001098,
+      "conditional_gain_se": 0.000875,
+      "paired_mse_gain_z": 1.254,
+      "oof_calibration_slope": 1.0122,
+      "residual_pc1_correlation": -0.0018,
+      "max_prs_x_pc_resid_corr": 0.0456,
+      "max_prs_x_pc_pair": "AMR_viprsxPC5",
+      "max_prs_x_pc2_resid_corr": 0.0418,
+      "max_prs_x_pc2_pair": "EAS_viprsxPC5^2",
+      "residual_genetic_sq_corr": 0.0168,
+      "residual_genetic_cube_corr": 0.0052,
+      "genetic_quadratic_curvature_r2": 0.00032,
+      "oof_r2_eur_dist_terciles": [
+        0.10568,
+        0.10897,
+        0.11851
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.14502,
+        0.16884,
+        0.16319
+      ],
+      "gate_mean_entropy": 1.4945,
+      "gate_max_weight_mean": 0.3455,
+      "seconds": 1.977,
+      "candidate_evaluations_used": 5,
+      "evaluations_remaining": 7,
+      "outer_fold_fits_total": 15,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 18
+    },
+    {
+      "name": "pc2_l20.01_quadratic_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 2,
+        "l2_gate": 0.01,
+        "gate": "quadratic",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The quadratic gate with monotone spline link and n_pc=3 showed improvement. Reducing n_pc to 2 might simplify the model further while still allowing for nonlinear interactions, potentially improving performance. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=2 to further reduce model complexity while maintaining the ability to capture nonlinear interactions between genetic PCs.",
+      "oof_incremental_r2": 0.108427,
+      "oof_mse": 0.159178,
+      "paired_mse_gain": 0.000932,
+      "conditional_gain_se": 0.000957,
+      "paired_mse_gain_z": 0.973,
+      "oof_calibration_slope": 1.005,
+      "residual_pc1_correlation": -0.0037,
+      "max_prs_x_pc_resid_corr": -0.0578,
+      "max_prs_x_pc_pair": "AMR_viprsxPC3",
+      "max_prs_x_pc2_resid_corr": 0.055,
+      "max_prs_x_pc2_pair": "AMR_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.007,
+      "residual_genetic_cube_corr": -0.0046,
+      "genetic_quadratic_curvature_r2": 6e-05,
+      "oof_r2_eur_dist_terciles": [
+        0.10365,
+        0.10397,
+        0.12445
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.1455,
+        0.16987,
+        0.16217
+      ],
+      "gate_mean_entropy": 1.5293,
+      "gate_max_weight_mean": 0.3178,
+      "seconds": 1.97,
+      "candidate_evaluations_used": 6,
+      "evaluations_remaining": 6,
+      "outer_fold_fits_total": 18,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 24
+    },
+    {
+      "name": "pc5_l20.1_quadratic_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 0.1,
+        "gate": "quadratic",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The quadratic gate with monotone spline link and n_pc=5 showed the best performance so far. Increasing the L2 regularization might help reduce overfitting and improve generalization. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=5 but with a higher L2 regularization (l2_gate=0.1) to see if it improves generalization by reducing overfitting.",
+      "oof_incremental_r2": 0.110584,
+      "oof_mse": 0.158705,
+      "paired_mse_gain": 0.001404,
+      "conditional_gain_se": 0.000861,
+      "paired_mse_gain_z": 1.631,
+      "oof_calibration_slope": 1.0044,
+      "residual_pc1_correlation": -0.005,
+      "max_prs_x_pc_resid_corr": -0.0446,
+      "max_prs_x_pc_pair": "EUR_viprsxPC4",
+      "max_prs_x_pc2_resid_corr": 0.0289,
+      "max_prs_x_pc2_pair": "AMR_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.014,
+      "residual_genetic_cube_corr": 0.002,
+      "genetic_quadratic_curvature_r2": 0.00021,
+      "oof_r2_eur_dist_terciles": [
+        0.10846,
+        0.11039,
+        0.12165
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.14468,
+        0.16847,
+        0.16298
+      ],
+      "gate_mean_entropy": 1.5624,
+      "gate_max_weight_mean": 0.2885,
+      "seconds": 1.981,
+      "candidate_evaluations_used": 7,
+      "evaluations_remaining": 5,
+      "outer_fold_fits_total": 21,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 30
+    },
+    {
+      "name": "pc5_l20.001_quadratic_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 0.001,
+        "gate": "quadratic",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The quadratic gate with monotone spline link and n_pc=5 showed the best performance so far. Lowering the L2 regularization might allow the model to capture more detailed patterns in the genetic mixture score without overfitting. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=5 but with a lower L2 regularization (l2_gate=0.001) to see if it captures more detailed patterns in the genetic mixture score while maintaining stability.",
+      "oof_incremental_r2": 0.104248,
+      "oof_mse": 0.160284,
+      "paired_mse_gain": -0.000174,
+      "conditional_gain_se": 0.001079,
+      "paired_mse_gain_z": -0.161,
+      "oof_calibration_slope": 1.0402,
+      "residual_pc1_correlation": -0.0095,
+      "max_prs_x_pc_resid_corr": -0.057,
+      "max_prs_x_pc_pair": "AFR_viprsxPC3",
+      "max_prs_x_pc2_resid_corr": 0.053,
+      "max_prs_x_pc2_pair": "EUR_viprsxPC5^2",
+      "residual_genetic_sq_corr": 0.0261,
+      "residual_genetic_cube_corr": -0.0005,
+      "genetic_quadratic_curvature_r2": 0.00102,
+      "oof_r2_eur_dist_terciles": [
+        0.10041,
+        0.10843,
+        0.10952
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.14594,
+        0.16943,
+        0.16549
+      ],
+      "gate_mean_entropy": 1.3114,
+      "gate_max_weight_mean": 0.453,
+      "seconds": 2.001,
+      "candidate_evaluations_used": 8,
+      "evaluations_remaining": 4,
+      "outer_fold_fits_total": 24,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 36
+    },
+    {
+      "name": "pc5_l21_quadratic_monotone_spline",
+      "ok": true,
+      "cached": false,
+      "config": {
+        "n_pc": 5,
+        "l2_gate": 1.0,
+        "gate": "quadratic",
+        "link": "monotone_spline"
+      },
+      "reason": "Reading: The quadratic gate with monotone spline link and n_pc=5 showed the best performance so far. Increasing the L2 regularization further might help reduce overfitting and improve generalization. | Hypothesis: Testing a quadratic gate with a monotone spline link and n_pc=5 but with a higher L2 regularization (l2_gate=1.0) to see if it improves generalization by reducing overfitting further.",
+      "oof_incremental_r2": 0.105972,
+      "oof_mse": 0.159705,
+      "paired_mse_gain": 0.000405,
+      "conditional_gain_se": 0.000931,
+      "paired_mse_gain_z": 0.435,
+      "oof_calibration_slope": 0.9955,
+      "residual_pc1_correlation": -0.0039,
+      "max_prs_x_pc_resid_corr": -0.0514,
+      "max_prs_x_pc_pair": "EUR_viprsxPC4",
+      "max_prs_x_pc2_resid_corr": 0.0475,
+      "max_prs_x_pc2_pair": "AMR_viprsxPC3^2",
+      "residual_genetic_sq_corr": 0.0066,
+      "residual_genetic_cube_corr": -0.001,
+      "genetic_quadratic_curvature_r2": 5e-05,
+      "oof_r2_eur_dist_terciles": [
+        0.10107,
+        0.10461,
+        0.1213
+      ],
+      "oof_mse_eur_dist_terciles": [
+        0.14604,
+        0.16982,
+        0.16328
+      ],
+      "gate_mean_entropy": 1.605,
+      "gate_max_weight_mean": 0.2234,
+      "seconds": 1.217,
+      "candidate_evaluations_used": 9,
+      "evaluations_remaining": 3,
+      "outer_fold_fits_total": 27,
+      "inner_spline_fits_added": 6,
+      "inner_spline_fits_total": 42
+    }
+  ]
+}

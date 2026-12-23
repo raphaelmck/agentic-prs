@@ -1,0 +1,49 @@
+{
+  "implementation": "provided compact teaching MoEPRS (moeprs.py)",
+  "n_pc": 10,
+  "l2_gate": 0.01,
+  "n_em": 40,
+  "tol": 1e-06,
+  "seed": 0,
+  "gate": "linear",
+  "expert": "linear",
+  "experts": [
+    "EUR_viprs",
+    "AFR_viprs",
+    "EAS_viprs",
+    "SAS_viprs",
+    "AMR_viprs"
+  ],
+  "expert_source": "Stage 1 frozen block-LD VIPRS weights (outputs/stage1)",
+  "cv_folds": 3,
+  "cv_seed": 0,
+  "subset_seed": 0,
+  "multiprs_alphas": [
+    0.1,
+    0.31622776601683794,
+    1.0,
+    3.1622776601683795,
+    10.0,
+    31.622776601683793,
+    100.0,
+    316.22776601683796,
+    1000.0
+  ],
+  "genotype_ridge_alphas": [
+    10.0,
+    100.0,
+    1000.0,
+    10000.0,
+    100000.0
+  ],
+  "scenario": "shared_effects",
+  "replicate": 8,
+  "n_train": 2000,
+  "n_val": 800,
+  "n_test": 1200,
+  "n_iter": 40,
+  "shared_residual_variance": 0.13083991611428164,
+  "best_single_selected": "EUR_viprs",
+  "multiprs_alpha_selected": 31.622776601683793,
+  "genotype_ridge_alpha_selected": 1000.0
+}

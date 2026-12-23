@@ -1,0 +1,69 @@
+{
+  "stage2_config": {
+    "implementation": "provided compact teaching MoEPRS (moeprs.py)",
+    "n_pc": 10,
+    "l2_gate": 0.01,
+    "n_em": 40,
+    "tol": 1e-06,
+    "seed": 0,
+    "gate": "linear",
+    "expert": "linear",
+    "experts": [
+      "EUR_viprs",
+      "AFR_viprs",
+      "EAS_viprs",
+      "SAS_viprs",
+      "AMR_viprs"
+    ],
+    "expert_source": "Stage 1 frozen block-LD VIPRS weights (outputs/stage1)",
+    "cv_folds": 3,
+    "cv_seed": 0,
+    "subset_seed": 0,
+    "multiprs_alphas": [
+      0.1,
+      0.31622776601683794,
+      1.0,
+      3.1622776601683795,
+      10.0,
+      31.622776601683793,
+      100.0,
+      316.22776601683796,
+      1000.0
+    ],
+    "genotype_ridge_alphas": [
+      10.0,
+      100.0,
+      1000.0,
+      10000.0,
+      100000.0
+    ]
+  },
+  "scenarios": [
+    "shared_effects",
+    "ancestry_dependent",
+    "locus_varying",
+    "nonlinear_link"
+  ],
+  "train_sizes": [
+    250,
+    500,
+    1000,
+    2000
+  ],
+  "dev_replicates": [
+    0
+  ],
+  "n_total_method_runs": 640,
+  "n_total_moe_fits": 160,
+  "all_gates_finite": true,
+  "all_gates_nonneg": true,
+  "max_gate_rowsum_err": 4.440892098500626e-16,
+  "n_moe_fits_with_ll_neg_steps": 0,
+  "total_runtime_s": 102.87,
+  "hygiene": {
+    "nested_subsets_identical_across_methods": true,
+    "preprocessing_refit_per_subset_only": true,
+    "validation_used_for_tuning_or_selection": false,
+    "test_labels_accessed": false
+  }
+}
